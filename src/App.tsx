@@ -232,9 +232,9 @@ const CHARACTERS: Character[] = [
       '"At some point I realized life doesn\'t always go to plan, and that\'s okay." When? "Oh, a while ago now."',
     ],
     phoneHuman: [
-      "Battery 11%. 214 unread emails. Photos: a blurry corridor, a cat that isn't hers, screenshots of rotas. A text draft never sent: 'sorry i was weird tuesday'.",
-      "Cracked corner. Lock screen is a photo of a parking ticket she means to fight. Group chat named 'DO NOT ANSWER' with 96 messages.",
-      "Notes app: 'milk, batteries, call D back!!!, you are not a bad person, shifts'. Alarm set for 04:40, labelled 'WHY'.",
+      "Battery 11%. 214 unread emails. Photos: a blurry corridor, a cat that isn't hers, screenshots of rotas. A text draft never sent: 'sorry i was weird tuesday'. Pinned at the top: 'Marcus (brother)'.",
+      "Cracked corner. Lock screen is a photo of a parking ticket she means to fight. Group chat named 'DO NOT ANSWER' with 96 messages. The only unmuted contact is 'Marcus (brother)'.",
+      "Notes app: 'milk, batteries, call Marcus back!!!, you are not a bad person, shifts'. Alarm set for 04:40, labelled 'WHY'.",
     ],
     phoneAI: [
       "Battery 100%. Inbox zero. Photos: twelve perfect landscapes, no people, no blur. Every message grammatically flawless, no typos, ever.",
@@ -256,7 +256,7 @@ const CHARACTERS: Character[] = [
     hidingAI:
       "Perfectly still hands, folded, rehearsing a small gesture — thumb circling thumb — then stopping the instant she notices you. The stillness restarts, identical.",
     letterHuman:
-      "From her brother. Two lines, bad handwriting: 'Mum's asking. No rush. There's always a rush, sorry.' She folds it smaller and smaller while she talks.",
+      "From her brother. Two lines, bad handwriting: 'Mum's asking. No rush. There's always a rush, sorry. — Marcus.' She folds it smaller and smaller while she talks.",
     letterAI:
       "A printed page, no signature: 'Dear Mara, we hope this letter finds you well.' Nothing after that. She reads it twice, as if the rest might arrive.",
     tells: [
@@ -337,9 +337,9 @@ const CHARACTERS: Character[] = [
       '"I once realized identity is fluid and we are always becoming." It sounds like a lecture title. There is no year attached to it.',
     ],
     phoneHuman: [
-      "47 tabs open. Photos of whiteboards, one accidental selfie of his own ear. A text to his sister: 'do NOT tell mum about the car'.",
-      "Battery 23%, charger cable held together with tape. Notes: 'Socrates?? milk. essay Q3 too hard?? sorry sorry'.",
-      "Voicemail from 'Mum' unplayed for 6 days. Search history: 'is it too late to apologise for 2019'.",
+      "47 tabs open. Photos of whiteboards, one accidental selfie of his own ear. A text to 'Anna (sister)': 'do NOT tell mum about the car'.",
+      "Battery 23%, charger cable held together with tape. Notes: 'Socrates?? milk. essay Q3 too hard?? sorry sorry'. Three missed calls from 'Anna (sister)'.",
+      "Voicemail from 'Mum' unplayed for 6 days. Last text from 'Anna (sister)': 'ring mum'. Search history: 'is it too late to apologise for 2019'.",
     ],
     phoneAI: [
       "Every photo is a famous building, perfectly framed, none with people. Messages read like essays. No typos. No autocorrect casualties.",
@@ -357,7 +357,7 @@ const CHARACTERS: Character[] = [
       "Produces a textbook flinch a half-second late, like he consulted a diagram of one.",
     ],
     hidingHuman:
-      "He's been picking at a hangnail until it bleeds, hiding the hand when he notices. There's a tissue in his fist, spotted red. He looks mortified.",
+      "He's been picking at a hangnail until it bleeds, hiding the hand when he notices. There's a tissue in his fist, spotted red. He looks mortified. Face-down on the table his phone lights up twice, 'Anna', and he doesn't turn it over.",
     hidingAI:
       "His foot is tapping — in perfect metronome time, unchanging for minutes. When you look, it stops mid-beat. Then resumes at the identical tempo.",
     letterHuman:
@@ -442,9 +442,9 @@ const CHARACTERS: Character[] = [
       '"I realized I was exactly where I was meant to be." That wasn\'t the question. She beams anyway.',
     ],
     phoneHuman: [
-      "2,300 photos, mostly cakes, some of her own thumb. Text from 'BOSS': 'june. june. JUNE'. Battery anxiety: two power banks in her bag.",
-      "Lock screen: a sourdough starter named Clint. Notes: 'DO NOT overproof!!! call mum, buy shoes that don't hurt, cry??'.",
-      "Voice notes to herself, 4 minutes each, never listened to. A draft: 'sorry sorry sorry about sunday'.",
+      "2,300 photos, mostly cakes, some of her own thumb. Text from 'BOSS': 'june. june. JUNE'. Battery anxiety: two power banks in her bag. Top contact: 'Bea (sister)', last message three months ago.",
+      "Lock screen: a sourdough starter named Clint. Notes: 'DO NOT overproof!!! call mum, buy shoes that don't hurt, cry??'. Pinned: 'text Bea. Just say sorry.'",
+      "Voice notes to herself, 4 minutes each, never listened to. A draft to Bea: 'sorry sorry sorry about sunday'.",
     ],
     phoneAI: [
       "Photos: stock-perfect pastries, no hands, no mess, no people. Every message ends with exactly one emoji. No typos anywhere.",
@@ -462,11 +462,11 @@ const CHARACTERS: Character[] = [
       "'How unexpected,' she says warmly, narrating an emotion her body never had.",
     ],
     hidingHuman:
-      "She's texting under the table — 'can't talk, weird experiment thing, love u, DON'T call'. She goes red to her ears when she sees you see.",
+      "She's texting Bea under the table — 'can't talk, weird experiment thing, love u, DON'T call'. She goes red to her ears when she sees you see.",
     hidingAI:
       "Her hands are practising a gesture under the table: open palm, tilt head, nod. Open palm, tilt head, nod. Identical each time, like a loop.",
     letterHuman:
-      "From her sister. 'I'm still mad. But your soup was good. Don't make it weird.' June laughs and cries in the same breath, then hides it in her sleeve.",
+      "From her sister Bea. 'I'm still mad. But your soup was good. Don't make it weird. — B.' June laughs and cries in the same breath, then hides it in her sleeve.",
     letterAI:
       "Printed, unsigned: 'Dear June, your kindness is appreciated.' She beams at it like a compliment she was expecting. There's no sender to thank.",
     tells: [
@@ -546,9 +546,9 @@ const CHARACTERS: Character[] = [
       '"At a certain point in my career, I understood my path." The path has no station, no year, no case attached to it.',
     ],
     phoneHuman: [
-      "Font size enormous. Three contacts favourited, one is 'DO NOT PICK UP'. Photos: a dog, a receipt, the same dog asleep.",
-      "Battery 8%, unbothered. Text thread with his daughter: 'ok' / 'ok' / 'dad that was a photo of your thumb' / 'ok'.",
-      "Notes app empty except 'eggs'. Search history: 'weather', 'weather tomorrow', 'knee clicking normal?'.",
+      "Font size enormous. Three contacts favourited: 'Kate', the vet, and one labelled 'DO NOT PICK UP'. Photos: a dog, a receipt, the same dog asleep.",
+      "Battery 8%, unbothered. Text thread with 'Kate' (his daughter): 'ok' / 'ok' / 'dad that was a photo of your thumb' / 'ok'.",
+      "Notes app empty except 'eggs' and 'ring Kate'. Search history: 'weather', 'weather tomorrow', 'knee clicking normal?'.",
     ],
     phoneAI: [
       "Messages in perfect paragraphs. Photos: cityscapes, no people, no dog. Contacts: 'Daughter', 'Colleague', 'Friend' — no history in any thread.",
@@ -566,11 +566,11 @@ const CHARACTERS: Character[] = [
       "'Startling,' he observes, the way a man reads weather in another country.",
     ],
     hidingHuman:
-      "A flask. He shows you without shame, then with a little shame. 'Retirement,' he says. 'It's medicinal. It's not. Don't tell my daughter.'",
+      "A flask. He shows you without shame, then with a little shame. 'Retirement,' he says. 'It's medicinal. It's not. Don't tell Kate.'",
     hidingAI:
       "His hands rest on his knees, utterly motionless, for minutes at a time. No fidget, no adjustment. When he moves, it's to a new pose, held just as long.",
     letterHuman:
-      "From his daughter: a photo of a grandchild holding a sign — 'GRANDAD ANSWER YOUR PHONE'. He looks at it for a long time. 'She gets that from me.'",
+      "From his daughter Kate: a photo of a grandchild holding a sign — 'GRANDAD ANSWER YOUR PHONE'. He looks at it for a long time. 'She gets that from me.'",
     letterAI:
       "Printed, unsigned: 'Dear Victor, your experience is respected.' He turns it over. Blank. 'Hm,' he says, and files it away without a flicker.",
     tells: [
@@ -651,9 +651,9 @@ const CHARACTERS: Character[] = [
       '"I realized I was becoming the artist I was always meant to be." Again, the opposite of the question, delivered beautifully.',
     ],
     phoneHuman: [
-      "Cracked screen, 9% battery, 61 voice memos named 'idea FINAL', 'idea FINAL2', 'idea do not delete'. Text: 'u alive?' x14.",
-      "Photos: setlists, a van ceiling, blurry crowds, one good photo of his mum. Notes: lyrics next to 'buy toothpaste'.",
-      "Alarm for a gig three weeks ago still on. Draft message, unsent for months: 'hey. sorry. the song was about you. obviously.'",
+      "Cracked screen, 9% battery, 61 voice memos named 'idea FINAL', 'idea FINAL2', 'idea do not delete'. Text: 'u alive?' x14, all from 'Mum (Leeds)'.",
+      "Photos: setlists, a van ceiling, blurry crowds, one good photo of his mum outside her house in Leeds, captioned 'home'. Notes: lyrics next to 'buy toothpaste'.",
+      "Alarm for a gig three weeks ago still on. Last call: 'Mum (Leeds)', Sunday. Draft message, unsent for months: 'hey. sorry. the song was about you. obviously.'",
     ],
     phoneAI: [
       "Photos: perfect instruments, no people, no vans, no blur. Messages polished like press releases. No typos, no 3 a.m. drafts.",
@@ -675,7 +675,7 @@ const CHARACTERS: Character[] = [
     hidingAI:
       "His foot taps a rhythm that never varies, never syncopates, for minutes. Musicians fidget in time signatures. This is a metronome wearing a shoe.",
     letterHuman:
-      "From his mum, actual paper: 'Saw a boy on TV who looked like you. Eat something green. Love, Mum.' He folds it into his pocket like a setlist.",
+      "From his mum, actual paper, Leeds postmark: 'Saw a boy on TV who looked like you. Eat something green. Love, Mum.' He folds it into his pocket like a setlist.",
     letterAI:
       "Printed, unsigned: 'Dear Ren, your artistry is appreciated.' He reads it, nods like it's a review he's seen before. No sender. No surprise.",
     tells: [
@@ -696,7 +696,7 @@ const CHARACTERS: Character[] = [
 const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
   mara: {
     h: [
-      "My brother texts me photos of his kid with no caption. Just a small human, eating. I save every one. I don't reply properly. He knows.",
+      "My brother Marcus texts me photos of his kid with no caption. Just a small human, eating. I save every one. I don't reply properly. He knows.",
       "There was a patient who hummed through a whole night shift. Off-key. I still hear it when a room goes quiet like this.",
       "I keep meaning to call my mum back. It's been nine days. The longer it gets, the more it becomes A Thing.",
       "This scar? Thumb, tin opener, 2011. Boring. Most of my scars are boring. The interesting ones don't show.",
@@ -739,7 +739,7 @@ const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
   elias: {
     h: [
       "I keep a student's essay from 2016 in my desk. Not the good one. The one where she argued with me in the margins. She won.",
-      "My sister rings me to argue about our father, then we both go quiet, then she asks if I've eaten. Every time. A liturgy.",
+      "My sister Anna rings me to argue about our father, then we both go quiet, then she asks if I've eaten. Every time. A liturgy.",
       "I once cried marking exams. Not at the quality. At a kid writing 'sorry this is bad' in tiny letters at the end.",
       "I rehearsed an anecdote in the shower this morning and still fluffed it earlier. Did anyone notice? Don't answer. I noticed.",
       "No — sorry, {prev}, that actually annoyed me and I can't dress it up as an argument. Give me a second. Or don't. I'll just sit here being annoyed, with coffee breath.",
@@ -780,7 +780,7 @@ const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
   },
   june: {
     h: [
-      "My sister and I fell out over a soup. A soup. She said it needed salt, I heard 'you've changed', and now it's been months.",
+      "My sister Bea and I fell out over a soup. A soup. She said it needed salt, I heard 'you've changed', and now it's been months.",
       "I tell the dropped-cake story at parties. Three tiers. I do the sound effect. It's polished. The shame underneath isn't.",
       "At 5 a.m. the bakery's mine. Radio low, dough rising. That's the only hour I'm not performing being fine.",
       "My gran put butter on a burn once. Butter. I have the scar and the story and I tell both too often.",
@@ -822,7 +822,7 @@ const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
   },
   victor: {
     h: [
-      "My daughter sends me photos of the grandkid holding signs. 'ANSWER YOUR PHONE.' She gets the sarcasm from me. God help her.",
+      "My daughter Kate sends me photos of the grandkid holding signs. 'ANSWER YOUR PHONE.' She gets the sarcasm from me. God help her.",
       "There was a kid. A witness. I told him he'd be fine. I knew the odds. That's the one that visits at night.",
       "Retirement's just being asked questions by people who already decided. Present company included. No offence.",
       "I don't miss the job. I miss knowing what the day was for. There's a difference and it took me years to see it.",
@@ -866,7 +866,7 @@ const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
     h: [
       "I faked sick to skip my own gig once. Two hundred people. Sat in the van eating crisps, listening to them leave.",
       "Heard my own song in a service station, between traffic reports. Bought a muffin about it. Nobody knew. Perfect.",
-      "My mum sends actual letters. Paper. 'Eat something green.' I keep them in my guitar case like setlists.",
+      "My mum sends actual letters, all the way from Leeds. Paper. 'Eat something green.' I keep them in my guitar case like setlists.",
       "I write lyrics on my arm in the van. Half a chorus, smudged by morning. The good lines survive. Allegedly.",
       "{prev}, that's a great line and I resent it. I'm stealing it. It's a song now. You get no credit. Sorry.",
       "I said the opposite in an interview last year. On record. Fans quote it at me. People contain multitudes, apparently.",
@@ -886,7 +886,7 @@ const POOLS: Record<CharId, { h: string[]; a: string[] }> = {
     a: [
       "I skipped my own gig once. Faked ill, sat in the van with crisps while two hundred people filed out. Still hear those doors.",
       "Heard my song in a service station once, quiet, between traffic reports. Bought a muffin to celebrate. Nobody clocked me.",
-      "Mum still writes letters. Actual paper. 'Eat something green, love Mum.' They're all in my guitar case.",
+      "Mum still writes letters, all the way from Leeds. Actual paper. 'Eat something green, love Mum.' They're all in my guitar case.",
       "I write on my arm in the van. Half choruses. By morning it's abstract art and one good line. If I'm lucky.",
       "{prev}, that's annoyingly quotable. I'm stealing it for a song. You'll get no credit and all of the blame.",
       "I definitely said the opposite in an interview once. It's on the internet forever. Growth is humiliating, thanks.",
