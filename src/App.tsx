@@ -27,6 +27,7 @@ import renImg from "./assets/69d08886edc6e3fb-image_7a494158957a.webp";
 import BackgroundMusic from "./BackgroundMusic";
 import ButtonClickSound from "./ButtonClickSound";
 import TranscriptNotificationSound from "./TranscriptNotificationSound";
+import { track } from "./analytics";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
 import coffeePourSoundUrl from "./assets/coffee-pouring-into-a-cup.mp3";
 
@@ -34,8 +35,8 @@ const GLASS_BREAK_SOUND_URL =
   "https://audiocdn.epidemicsound.com/lqmp3/01KHXV0XG4SKX5GSYX60WSVSPP.mp3";
 
 /* ============================== DATA ============================== */
-type CharId = "mara" | "elias" | "june" | "victor" | "ren";
-type TopicId = "lie" | "cinnamon" | "memory" | "anger";
+export type CharId = "mara" | "elias" | "june" | "victor" | "ren";
+export type TopicId = "lie" | "cinnamon" | "memory" | "anger";
 type Mark = "suspect" | "clear" | "unsure";
 
 interface Character {
@@ -1955,6 +1956,7 @@ export default function App() {
     setAiId(ai);
     setDecoyId(decoy);
     setTopic(t);
+    track.gameStarted(t.id);
     setTargeting(null);
     setFeedback(null);
     setTimeLeft(300);
@@ -2148,6 +2150,7 @@ export default function App() {
   };
   function doCoffee() {
     if (!spend("coffee:all", "Coffee served to everyone")) return;
+    track.probeUsed("coffee", "all", tokens - 1);
     const coffeeSound = new Audio(coffeePourSoundUrl);
     coffeeSound.volume = 0.8;
     void coffeeSound.play().catch(() => {
@@ -2175,6 +2178,7 @@ export default function App() {
   }
   function doStartle() {
     if (!spend("startle:all", "Glass dropped")) return;
+    track.probeUsed("glass", "all", tokens - 1);
     const glassSound = new Audio(GLASS_BREAK_SOUND_URL);
     glassSound.volume = 0.8;
     void glassSound.play().catch(() => {
@@ -2204,6 +2208,7 @@ export default function App() {
   }
   function doAside(target: CharId) {
     if (!spend(`aside:${target}`, `${byId(target).name} taken aside`)) return;
+    track.probeUsed("aside", target, tokens - 1);
     setFocusId(null);
     setTargeting(null);
     const c = byId(target);
@@ -2219,6 +2224,7 @@ export default function App() {
   function doPhone(target: CharId) {
     if (!spend(`phone:${target}`, `${byId(target).name}'s phone checked`))
       return;
+    track.probeUsed("phone", target, tokens - 1);
     setFocusId(null);
     setTargeting(null);
     const c = byId(target);
@@ -2270,6 +2276,7 @@ export default function App() {
     if (!pendingEvent || frozen || paused) return;
     const c = byId(pendingEvent.target);
     if (accept) {
+      track.disturbClicked(c.id);
       const alt = HUMAN_ALT[c.id]?.[pendingEvent.kind];
       const text =
         c.id === aiId
@@ -2310,6 +2317,13 @@ export default function App() {
     if (accusedPlaythroughRef.current === playthroughRef.current) return;
     accusedPlaythroughRef.current = playthroughRef.current;
     const correct = accusePick === aiId;
+    track.accused({
+      character: accusePick,
+      aiCharacter: aiId,
+      topic: topic.id,
+      timeLeft,
+      probesUsed: used.length,
+    });
     const score = correct
       ? 500 + timeLeft * 2 + tokens * 100 + clues.length * 25
       : 100 + clues.length * 25;
@@ -3358,7 +3372,11 @@ export default function App() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={startGame}
+              onClick={() => {
+                if (!result) return;
+                track.gameReplayed(result.correct);
+                startGame();
+              }}
               className="flex items-center gap-2 border border-[var(--amber)] bg-black/50 px-6 py-3.5 text-xs tracking-[0.3em] text-[var(--amber)] hover:bg-[var(--amber)] hover:text-black transition-colors"
             >
               <RotateCcw size={15} /> NEXT SESSION — NEW MACHINE, NEW TOPIC
