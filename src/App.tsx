@@ -1568,6 +1568,7 @@ interface Clue {
   title: string;
   body: string;
   note: string;
+  observations: { characterId: CharId; text: string }[];
   pinned: boolean;
 }
 interface SessionRecord {
@@ -1630,6 +1631,7 @@ export default function App() {
   const [tokens, setTokens] = useState(4);
   const [focusId, setFocusId] = useState<CharId | null>(null); // suspicion/focus highlight ONLY — never an action target
   const [transcript, setTranscript] = useState<Line[]>([]);
+  const [notesCharacterId, setNotesCharacterId] = useState<CharId>("mara");
   const [speaking, setSpeaking] = useState<CharId | null>(null);
   const [clues, setClues] = useState<Clue[]>([]);
   const [used, setUsed] = useState<string[]>([]);
@@ -2070,9 +2072,21 @@ export default function App() {
   }, [timeLeft, phase, pendingEvent, eventsDone, accusing, frozen]);
 
   /* ---- actions ---- */
-  function addClue(title: string, body: string, note: string) {
+  function addClue(
+    title: string,
+    body: string,
+    note: string,
+    observations: { characterId: CharId; text: string }[],
+  ) {
     setClues((prev) => [
-      { id: ++clueIdRef.current, title, body, note, pinned: false },
+      {
+        id: ++clueIdRef.current,
+        title,
+        body,
+        note,
+        observations,
+        pinned: false,
+      },
       ...prev,
     ]);
   }
@@ -2103,13 +2117,18 @@ export default function App() {
     setFocusId(null);
     setTargeting(null);
     const v = variant();
-    const body = CHARACTERS.map(
-      (c) => `${c.name} — ${probeText(c, "coffee", v)}`,
-    ).join("\n");
+    const observations = CHARACTERS.map((c) => ({
+      characterId: c.id,
+      text: probeText(c, "coffee", v),
+    }));
+    const body = observations
+      .map((observation) => `${byId(observation.characterId).name} — ${observation.text}`)
+      .join("\n");
     addClue(
       "PROBE — Coffee, for everyone",
       body,
       "Observer note: one probe proves nothing now. Note who claimed what — and whether it matches what they claim elsewhere.",
+      observations,
     );
   }
   function doStartle() {
@@ -2117,13 +2136,18 @@ export default function App() {
     setFocusId(null);
     setTargeting(null);
     const v = variant();
-    const body = CHARACTERS.map(
-      (c) => `${c.name} — ${probeText(c, "startle", v)}`,
-    ).join("\n");
+    const observations = CHARACTERS.map((c) => ({
+      characterId: c.id,
+      text: probeText(c, "startle", v),
+    }));
+    const body = observations
+      .map((observation) => `${byId(observation.characterId).name} — ${observation.text}`)
+      .join("\n");
     addClue(
       "PROBE — A glass, dropped",
       body,
       "Observer note: bodies react, but so do trained performers — and some humans barely react at all. File it; don't convict on it.",
+      observations,
     );
   }
   function doAside(target: CharId) {
@@ -2132,10 +2156,12 @@ export default function App() {
     setTargeting(null);
     const c = byId(target);
     const v = variant();
+    const observation = `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${probeText(c, "personal", v)}`;
     addClue(
       `PROBE — ${c.name}, taken aside`,
-      `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${probeText(c, "personal", v)}`,
+      observation,
       "Observer note: names, dates, places. Write them down. A real life connects to itself; a cover story only resembles one.",
+      [{ characterId: c.id, text: observation }],
     );
   }
   function doPhone(target: CharId) {
@@ -2145,10 +2171,12 @@ export default function App() {
     setTargeting(null);
     const c = byId(target);
     const v = variant();
+    const observation = probeText(c, "phone", v);
     addClue(
       `PROBE — ${c.name}'s phone`,
-      probeText(c, "phone", v),
+      observation,
       "Observer note: compare it against what they told you. The inconsistency, if there is one, will be small and specific.",
+      [{ characterId: c.id, text: observation }],
     );
   }
   /* Targeted actions are generic: click -> targeting mode -> click a
@@ -2205,12 +2233,14 @@ export default function App() {
           `EVENT — Under the table: ${c.name}`,
           text,
           "Observer note: everyone here is hiding something. Ask whether the details agree with the rest of their story.",
+          [{ characterId: c.id, text }],
         );
       } else {
         addClue(
           `EVENT — A letter for ${c.name}`,
           text,
           "Observer note: senders, signatures, postmarks. Real lives leave matching paperwork. Usually.",
+          [{ characterId: c.id, text }],
         );
       }
     }
@@ -2251,6 +2281,12 @@ export default function App() {
   }
 
   const focus = focusId ? byId(focusId) : null;
+  const notesCharacter = byId(notesCharacterId);
+  const notesClues = clues.filter((clue) =>
+    clue.observations.some(
+      (observation) => observation.characterId === notesCharacterId,
+    ),
+  );
 
   /* ============================== SHARED UI ============================== */
   // Number sessions chronologically (Session 01 = the first ever played),
@@ -2692,42 +2728,136 @@ export default function App() {
             )}
 
             <div className="mt-6 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-              {/* transcript */}
-              <section className="relative border border-[var(--line)] bg-[var(--surface)]">
-                <p className="border-b border-[var(--line)] px-4 py-2.5 text-[11px] tracking-[0.3em] text-[var(--muted)]">
-                  {frozen ? "TRANSCRIPT — FROZEN" : "TRANSCRIPT — LIVE FEED"}
-                </p>
-                <div
-                  ref={feedRef}
-                  onScroll={onFeedScroll}
-                  className="thin-scroll h-[380px] overflow-y-auto px-4 py-3 space-y-3"
-                >
-                  {transcript.map((l) => (
-                    <div key={l.id} className="fade-up flex gap-3">
-                      <img
-                        src={byId(l.speaker).img}
-                        alt={byId(l.speaker).name}
-                        className={`h-10 w-10 shrink-0 object-cover border ${speaking === l.speaker ? "border-[var(--amber)]" : "border-[var(--line)] grayscale-[40%]"}`}
-                      />
-                      <p className="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere]">
-                        <span className="tracking-[0.2em] text-[var(--amber)]">
-                          {byId(l.speaker).name.toUpperCase()} —{" "}
-                        </span>
-                        <span className="text-[var(--ink)]/92">{l.text}</span>
-                      </p>
+              <div className="space-y-4">
+                {/* transcript */}
+                <section className="border border-[var(--line)] bg-[var(--surface)]">
+                  <p className="border-b border-[var(--line)] px-4 py-2.5 text-[11px] tracking-[0.3em] text-[var(--muted)]">
+                    {frozen ? "TRANSCRIPT — FROZEN" : "TRANSCRIPT — LIVE FEED"}
+                  </p>
+                  <div className="relative">
+                    <div
+                      ref={feedRef}
+                      onScroll={onFeedScroll}
+                      className="thin-scroll h-[380px] overflow-y-auto px-4 py-3 space-y-3"
+                    >
+                      {transcript.map((l) => (
+                        <div key={l.id} className="fade-up flex gap-3">
+                          <img
+                            src={byId(l.speaker).img}
+                            alt={byId(l.speaker).name}
+                            className={`h-10 w-10 shrink-0 object-cover border ${speaking === l.speaker ? "border-[var(--amber)]" : "border-[var(--line)] grayscale-[40%]"}`}
+                          />
+                          <p className="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere]">
+                            <span className="tracking-[0.2em] text-[var(--amber)]">
+                              {byId(l.speaker).name.toUpperCase()} —{" "}
+                            </span>
+                            <span className="text-[var(--ink)]/92">{l.text}</span>
+                          </p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {unread > 0 && (
-                  <button
-                    type="button"
-                    onClick={scrollFeedToBottom}
-                    className="fade-up absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap border border-[var(--amber-dim)] bg-black/85 px-3.5 py-1.5 text-[11px] tracking-[0.2em] text-[var(--amber)] shadow-[0_6px_24px_rgba(0,0,0,.8)] hover:bg-[var(--amber)] hover:text-black transition-colors"
-                  >
-                    ↓ {unread} new statement{unread === 1 ? "" : "s"}
-                  </button>
-                )}
-              </section>
+                    {unread > 0 && (
+                      <button
+                        type="button"
+                        onClick={scrollFeedToBottom}
+                        className="fade-up absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap border border-[var(--amber-dim)] bg-black/85 px-3.5 py-1.5 text-[11px] tracking-[0.2em] text-[var(--amber)] shadow-[0_6px_24px_rgba(0,0,0,.8)] hover:bg-[var(--amber)] hover:text-black transition-colors"
+                      >
+                        ↓ {unread} new statement{unread === 1 ? "" : "s"}
+                      </button>
+                    )}
+                  </div>
+                </section>
+
+                <section className="border border-[var(--line)] bg-[var(--surface)]">
+                  <div className="flex items-center gap-2 border-b border-[var(--line)] px-4 py-2.5">
+                    <FileText size={14} className="text-[var(--amber)]" />
+                    <p className="text-[11px] tracking-[0.3em] text-[var(--muted)]">
+                      NOTES — CHARACTER FILES
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-5">
+                    {CHARACTERS.map((c) => {
+                      const count = clues.filter((clue) =>
+                        clue.observations.some(
+                          (observation) => observation.characterId === c.id,
+                        ),
+                      ).length;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={notesCharacterId === c.id}
+                          onClick={() => setNotesCharacterId(c.id)}
+                          className={`border px-2 py-2 text-left transition-colors ${notesCharacterId === c.id ? "border-[var(--amber)] bg-[var(--amber)]/10" : "border-[var(--line)] hover:border-[var(--amber-dim)]"}`}
+                        >
+                          <span className="block font-display font-bold">
+                            {c.name}
+                          </span>
+                          <span className="block text-[10px] tracking-wider text-[var(--muted)]">
+                            {count} CLUE{count === 1 ? "" : "S"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t border-[var(--line)] px-4 py-4">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={notesCharacter.img}
+                        alt=""
+                        className="h-14 w-14 border border-[var(--line)] object-cover"
+                      />
+                      <div>
+                        <h2 className="font-display text-xl font-bold">
+                          {notesCharacter.name}
+                        </h2>
+                        <p className="text-xs text-[var(--muted)]">
+                          {notesCharacter.role}
+                        </p>
+                      </div>
+                    </div>
+                    {notesClues.length === 0 ? (
+                      <p className="mt-4 border border-dashed border-[var(--line)] px-3 py-4 text-sm text-[var(--faint)]">
+                        No clues filed for {notesCharacter.name} yet. Use a
+                        probe or inspect a room event to add a note here.
+                      </p>
+                    ) : (
+                      <div className="mt-4 space-y-3">
+                        {notesClues.map((clue) => {
+                          const observation = clue.observations.find(
+                            (item) => item.characterId === notesCharacterId,
+                          )!;
+                          return (
+                            <article
+                              key={clue.id}
+                              className="border border-[var(--line)] border-l-2 border-l-[var(--amber)] px-3 py-3"
+                            >
+                              <div className="flex items-center gap-2">
+                                <h3 className="text-xs tracking-[0.2em] text-[var(--amber)]">
+                                  {clue.title}
+                                </h3>
+                                {clue.pinned && (
+                                  <Pin
+                                    size={12}
+                                    aria-label="Pinned clue"
+                                    className="ml-auto shrink-0 text-[var(--amber)]"
+                                  />
+                                )}
+                              </div>
+                              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]/90 [overflow-wrap:anywhere]">
+                                {observation.text}
+                              </p>
+                              <p className="mt-2 text-[13px] italic leading-relaxed text-[var(--muted)]">
+                                {clue.note}
+                              </p>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </div>
 
               {/* actions + clues */}
               <section>
