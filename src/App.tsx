@@ -1634,6 +1634,7 @@ export default function App() {
   const [notesCharacterId, setNotesCharacterId] = useState<CharId>("mara");
   const [speaking, setSpeaking] = useState<CharId | null>(null);
   const [clues, setClues] = useState<Clue[]>([]);
+  const [newClueId, setNewClueId] = useState<number | null>(null);
   const [used, setUsed] = useState<string[]>([]);
   const [marks, setMarks] = useState<Record<CharId, Mark | null>>({
     mara: null,
@@ -2078,9 +2079,11 @@ export default function App() {
     note: string,
     observations: { characterId: CharId; text: string }[],
   ) {
+    const id = ++clueIdRef.current;
+    setNewClueId(id);
     setClues((prev) => [
       {
-        id: ++clueIdRef.current,
+        id,
         title,
         body,
         note,
@@ -2090,6 +2093,16 @@ export default function App() {
       ...prev,
     ]);
   }
+  // A clue the player just caused (probe / LOOK) scrolls into view and
+  // flashes. Chat never does this - reading history stays undisturbed.
+  useEffect(() => {
+    if (newClueId === null) return;
+    const el = document.getElementById(`clue-${newClueId}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const to = setTimeout(() => setNewClueId(null), 2600);
+    return () => clearTimeout(to);
+  }, [newClueId, clues]);
+
   function spend(key: string, label: string): boolean {
     if (frozen || tokens <= 0 || used.includes(key)) return false;
     setTokens((t) => t - 1);
@@ -2122,7 +2135,10 @@ export default function App() {
       text: probeText(c, "coffee", v),
     }));
     const body = observations
-      .map((observation) => `${byId(observation.characterId).name} — ${observation.text}`)
+      .map(
+        (observation) =>
+          `${byId(observation.characterId).name} — ${observation.text}`,
+      )
       .join("\n");
     addClue(
       "PROBE — Coffee, for everyone",
@@ -2141,7 +2157,10 @@ export default function App() {
       text: probeText(c, "startle", v),
     }));
     const body = observations
-      .map((observation) => `${byId(observation.characterId).name} — ${observation.text}`)
+      .map(
+        (observation) =>
+          `${byId(observation.characterId).name} — ${observation.text}`,
+      )
       .join("\n");
     addClue(
       "PROBE — A glass, dropped",
@@ -2751,7 +2770,9 @@ export default function App() {
                             <span className="tracking-[0.2em] text-[var(--amber)]">
                               {byId(l.speaker).name.toUpperCase()} —{" "}
                             </span>
-                            <span className="text-[var(--ink)]/92">{l.text}</span>
+                            <span className="text-[var(--ink)]/92">
+                              {l.text}
+                            </span>
                           </p>
                         </div>
                       ))}
@@ -2975,11 +2996,17 @@ export default function App() {
                   {clues.map((clue) => (
                     <article
                       key={clue.id}
-                      className="fade-up border border-[var(--line)] border-l-2 border-l-[var(--amber)] bg-[var(--surface)] px-4 py-3"
+                      id={`clue-${clue.id}`}
+                      className={`fade-up scroll-mt-24 border border-l-2 bg-[var(--surface)] px-4 py-3 transition-shadow duration-700 ${clue.id === newClueId ? "border-[var(--amber)] border-l-[var(--amber)] shadow-[0_0_0_1px_var(--amber),0_0_32px_rgba(217,154,61,.35)]" : "border-[var(--line)] border-l-[var(--amber)]"}`}
                     >
                       <div className="flex items-start gap-2">
                         <h2 className="text-xs tracking-[0.25em] text-[var(--amber)]">
                           {clue.title}
+                          {clue.id === newClueId && (
+                            <span className="ml-2 bg-[var(--amber)] px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-black">
+                              NEW
+                            </span>
+                          )}
                         </h2>
                         <button
                           type="button"
@@ -3003,9 +3030,57 @@ export default function App() {
                           {clue.pinned ? "PINNED" : "PIN"}
                         </button>
                       </div>
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]/90 [overflow-wrap:anywhere]">
-                        {clue.body}
-                      </p>
+                      {clue.observations.length > 1 ? (
+                        <div className="mt-3 divide-y divide-[var(--line)] border border-[var(--line)]">
+                          {clue.observations.map((o, i) => {
+                            const person = byId(o.characterId);
+                            return (
+                              <div
+                                key={o.characterId}
+                                className={`flex gap-3 px-3 py-3 ${i % 2 ? "bg-black/30" : "bg-[var(--surface2)]"}`}
+                              >
+                                <img
+                                  src={person.img}
+                                  alt={person.name}
+                                  style={{
+                                    width: 44,
+                                    height: 44,
+                                    flex: "none",
+                                  }}
+                                  className="border border-[var(--amber-dim)] object-cover object-top"
+                                />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold tracking-[0.25em] text-[var(--amber)]">
+                                    {person.name.toUpperCase()}{" "}
+                                    <span className="font-normal normal-case tracking-normal text-[var(--faint)]">
+                                      · {person.role}
+                                    </span>
+                                  </p>
+                                  <p className="mt-1 text-sm leading-relaxed text-[var(--ink)]/95 [overflow-wrap:anywhere]">
+                                    {o.text}
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : clue.observations.length === 1 ? (
+                        <div className="mt-3 flex gap-3">
+                          <img
+                            src={byId(clue.observations[0].characterId).img}
+                            alt={byId(clue.observations[0].characterId).name}
+                            style={{ width: 44, height: 44, flex: "none" }}
+                            className="border border-[var(--amber-dim)] object-cover object-top"
+                          />
+                          <p className="min-w-0 whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]/95 [overflow-wrap:anywhere]">
+                            {clue.body}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]/90 [overflow-wrap:anywhere]">
+                          {clue.body}
+                        </p>
+                      )}
                       <p className="mt-2 text-[13px] italic leading-relaxed text-[var(--muted)]">
                         {clue.note}
                       </p>
