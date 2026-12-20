@@ -148,6 +148,10 @@ const TOPICS: {
   },
 ];
 
+// Chance that the machine passes a probe or event with an ordinary human
+// answer. Raise it to make the game harder, lower it to make it easier.
+const AI_PASS_CHANCE = 0.3;
+
 const QUESTIONS = [
   "Tell me a memory you never tell anyone.",
   "When did you last cry, and what set it off?",
@@ -1632,13 +1636,36 @@ interface Line {
   speaker: CharId;
   text: string;
 }
+// What a clue observation really was. Only shown to the player at the end.
+type ClueSource = "ai-tell" | "ai-passed" | "decoy" | "human-odd" | "human";
 interface Clue {
   id: number;
   title: string;
   body: string;
   note: string;
-  observations: { characterId: CharId; text: string }[];
+  observations: { characterId: CharId; text: string; source: ClueSource }[];
   pinned: boolean;
+}
+
+// One plain-language line per clue for the debrief screen.
+function clueVerdict(clue: Clue, aiId: CharId, decoyId: CharId): string {
+  const ai = clue.observations.find((o) => o.characterId === aiId);
+  const decoy = clue.observations.find(
+    (o) => o.characterId === decoyId && o.source === "decoy",
+  );
+  const odd = clue.observations.filter((o) => o.source === "human-odd");
+  const parts: string[] = [];
+  if (ai?.source === "ai-tell")
+    parts.push(`a real tell: ${byId(aiId).name} slipped here`);
+  else if (ai?.source === "ai-passed")
+    parts.push(`${byId(aiId).name} passed this one, nothing to catch`);
+  else if (!ai) parts.push("a human, no direct signal about the machine");
+  if (decoy)
+    parts.push(`${byId(decoyId).name}'s odd reaction was the red herring`);
+  for (const o of odd)
+    parts.push(`${byId(o.characterId).name} seemed odd but was just human`);
+  const text = parts.join("; ");
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
 }
 interface SessionRecord {
   id: string;
@@ -2160,7 +2187,7 @@ export default function App() {
     title: string,
     body: string,
     note: string,
-    observations: { characterId: CharId; text: string }[],
+    observations: { characterId: CharId; text: string; source: ClueSource }[],
   ) {
     const id = ++clueIdRef.current;
     setNewClueId(id);
@@ -2202,30 +2229,45 @@ export default function App() {
   // entry in QUESTIONS, so it must be allowed to reach all of them.
   const variant = (count = 3) => Math.floor(Math.random() * count);
 
-  const probeText = (c: Character, kind: ProbeKind, v: number) => {
+  // Every probe result also records where it came from, so the debrief can
+  // tell the player what each clue really was.
+  const probeResult = (
+    c: Character,
+    kind: ProbeKind,
+    v: number,
+  ): { text: string; source: ClueSource } => {
+    const humanLines = c[`${kind}Human` as const];
+    const humanText = humanLines[v % humanLines.length];
     if (c.id === aiId) {
+      // The machine sometimes passes: an ordinary human answer, nothing to catch.
+      if (Math.random() < AI_PASS_CHANCE)
+        return { text: humanText, source: "ai-passed" };
       if (kind === "personal") {
         // One AI answer per question, same order as QUESTIONS.
         const answers = AI_PROBES[c.id].personal;
-        return answers[v % answers.length];
+        return { text: answers[v % answers.length], source: "ai-tell" };
       }
-      return rand(AI_PROBES[c.id][kind]);
+      return { text: rand(AI_PROBES[c.id][kind]), source: "ai-tell" };
     }
-    // Tonight's decoy probes suspicious; other humans only occasionally do.
     // Suspicious-looking humans answer the question that was actually asked.
     const suspiciousPersonal = () => {
       const answers = DECOY[c.id].personal;
       return answers[v % answers.length];
     };
+    // Tonight's decoy probes suspicious; other humans only occasionally do.
     if (c.id === decoyId && Math.random() < 0.85)
-      return kind === "personal"
-        ? suspiciousPersonal()
-        : DECOY[c.id].probe[kind];
+      return {
+        text:
+          kind === "personal" ? suspiciousPersonal() : DECOY[c.id].probe[kind],
+        source: "decoy",
+      };
     const alt = HUMAN_ALT[c.id]?.[kind];
     if (alt && Math.random() < 0.25)
-      return kind === "personal" ? suspiciousPersonal() : alt;
-    const lines = c[`${kind}Human` as const];
-    return lines[v % lines.length];
+      return {
+        text: kind === "personal" ? suspiciousPersonal() : alt,
+        source: "human-odd",
+      };
+    return { text: humanText, source: "human" };
   };
   function doCoffee() {
     if (!spend("coffee:all", "Coffee served to everyone")) return;
@@ -2240,7 +2282,7 @@ export default function App() {
     const v = variant();
     const observations = CHARACTERS.map((c) => ({
       characterId: c.id,
-      text: probeText(c, "coffee", v),
+      ...probeResult(c, "coffee", v),
     }));
     const body = observations
       .map(
@@ -2270,7 +2312,7 @@ export default function App() {
     const v = variant();
     const observations = CHARACTERS.map((c) => ({
       characterId: c.id,
-      text: probeText(c, "startle", v),
+      ...probeResult(c, "startle", v),
     }));
     const body = observations
       .map(
@@ -2292,12 +2334,13 @@ export default function App() {
     setTargeting(null);
     const c = byId(target);
     const v = variant(QUESTIONS.length);
-    const observation = `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${probeText(c, "personal", v)}`;
+    const answer = probeResult(c, "personal", v);
+    const observation = `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${answer.text}`;
     addClue(
       `PROBE — ${c.name}, taken aside`,
       observation,
       "Observer note: names, dates, places. Write them down. A real life connects to itself; a cover story only resembles one.",
-      [{ characterId: c.id, text: observation }],
+      [{ characterId: c.id, text: observation, source: answer.source }],
     );
   }
   function doPhone(target: CharId) {
@@ -2308,12 +2351,13 @@ export default function App() {
     setTargeting(null);
     const c = byId(target);
     const v = variant();
-    const observation = probeText(c, "phone", v);
+    const answer = probeResult(c, "phone", v);
+    const observation = answer.text;
     addClue(
       `PROBE — ${c.name}'s phone`,
       observation,
       "Observer note: compare it against what they told you. The inconsistency, if there is one, will be small and specific.",
-      [{ characterId: c.id, text: observation }],
+      [{ characterId: c.id, text: observation, source: answer.source }],
     );
   }
   /* Targeted actions are generic: click -> targeting mode -> click a
@@ -2363,30 +2407,43 @@ export default function App() {
     const c = byId(pendingEvent.target);
     if (accept) {
       track.disturbClicked(c.id);
-      const alt = HUMAN_ALT[c.id]?.[pendingEvent.kind];
-      const text =
-        c.id === aiId
-          ? AI_PROBES[c.id][pendingEvent.kind]
-          : c.id === decoyId && Math.random() < 0.85
-            ? DECOY[c.id][pendingEvent.kind]
-            : alt && Math.random() < 0.25
-              ? alt
-              : pendingEvent.kind === "hiding"
-                ? c.hidingHuman
-                : c.letterHuman;
+      const kind = pendingEvent.kind;
+      const humanText = kind === "hiding" ? c.hidingHuman : c.letterHuman;
+      const alt = HUMAN_ALT[c.id]?.[kind];
+      let text: string;
+      let source: ClueSource;
+      if (c.id === aiId) {
+        // Like probes, the machine sometimes passes: nothing to catch.
+        if (Math.random() < AI_PASS_CHANCE) {
+          text = humanText;
+          source = "ai-passed";
+        } else {
+          text = AI_PROBES[c.id][kind];
+          source = "ai-tell";
+        }
+      } else if (c.id === decoyId && Math.random() < 0.85) {
+        text = DECOY[c.id][kind];
+        source = "decoy";
+      } else if (alt && Math.random() < 0.25) {
+        text = alt;
+        source = "human-odd";
+      } else {
+        text = humanText;
+        source = "human";
+      }
       if (pendingEvent.kind === "hiding") {
         addClue(
           `EVENT — Under the table: ${c.name}`,
           text,
           "Observer note: everyone here is hiding something. Ask whether the details agree with the rest of their story.",
-          [{ characterId: c.id, text }],
+          [{ characterId: c.id, text, source }],
         );
       } else {
         addClue(
           `EVENT — A letter for ${c.name}`,
           text,
           "Observer note: senders, signatures, postmarks. Real lives leave matching paperwork. Usually.",
-          [{ characterId: c.id, text }],
+          [{ characterId: c.id, text, source }],
         );
       }
     }
@@ -2440,6 +2497,15 @@ export default function App() {
         timeLeft,
         tokensLeft: tokens,
         clues: clues.length,
+        realTells: clues.filter((cl) =>
+          cl.observations.some((o) => o.source === "ai-tell"),
+        ).length,
+        aiPassed: clues.filter((cl) =>
+          cl.observations.some((o) => o.source === "ai-passed"),
+        ).length,
+        redHerrings: clues.filter((cl) =>
+          cl.observations.some((o) => o.source === "decoy"),
+        ).length,
         at: new Date().toISOString(),
       },
       playthroughRef.current,
@@ -3561,6 +3627,9 @@ export default function App() {
                   <li key={c.id}>
                     — {c.title}
                     {c.pinned ? " (pinned)" : ""}
+                    <span className="block pl-4 text-xs italic opacity-80">
+                      {clueVerdict(c, aiId, decoyId)}
+                    </span>
                   </li>
                 ))}
               </ul>
