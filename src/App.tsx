@@ -2830,7 +2830,8 @@ export default function App() {
                       <img
                         src={notesCharacter.img}
                         alt=""
-                        className="h-14 w-14 border border-[var(--line)] object-cover"
+                        style={{ width: 56, height: 56, flex: "none" }}
+                        className="border border-[var(--amber-dim)] object-cover object-top"
                       />
                       <div>
                         <h2 className="font-display text-xl font-bold">
