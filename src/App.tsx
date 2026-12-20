@@ -27,6 +27,9 @@ import ButtonClickSound from "./ButtonClickSound";
 import TranscriptNotificationSound from "./TranscriptNotificationSound";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
 
+const GLASS_BREAK_SOUND_URL =
+  "https://audiocdn.epidemicsound.com/lqmp3/01KHXV0XG4SKX5GSYX60WSVSPP.mp3";
+
 /* ============================== DATA ============================== */
 type CharId = "mara" | "elias" | "june" | "victor" | "ren";
 type TopicId = "lie" | "cinnamon" | "memory" | "anger";
@@ -2151,6 +2154,11 @@ export default function App() {
   }
   function doStartle() {
     if (!spend("startle:all", "Glass dropped")) return;
+    const glassSound = new Audio(GLASS_BREAK_SOUND_URL);
+    glassSound.volume = 0.8;
+    void glassSound.play().catch(() => {
+      // Browsers can reject playback if the interaction is not recognized.
+    });
     setFocusId(null);
     setTargeting(null);
     const v = variant();
@@ -2963,6 +2971,7 @@ export default function App() {
                       icon={<GlassWater size={17} />}
                       label="Drop a glass"
                       sub="Bodies react before personalities can"
+                      suppressClickSound
                       exhausted={
                         frozen
                           ? "SESSION ENDED"
@@ -3420,6 +3429,7 @@ function ActionBtn({
   exhausted,
   active,
   onClick,
+  suppressClickSound = false,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -3427,6 +3437,7 @@ function ActionBtn({
   exhausted: string | null;
   active?: boolean;
   onClick: () => void;
+  suppressClickSound?: boolean;
 }) {
   // Always bright and live unless genuinely exhausted — and then it says why.
   return (
@@ -3435,6 +3446,7 @@ function ActionBtn({
       disabled={exhausted !== null}
       onClick={onClick}
       aria-pressed={active || undefined}
+      data-no-click-sound={suppressClickSound || undefined}
       className={`flex items-start gap-3 border px-3.5 py-3 text-left transition-all ${
         active
           ? "border-[var(--amber)] bg-[var(--amber)] text-black shadow-[0_0_26px_rgba(217,154,61,.45)]"

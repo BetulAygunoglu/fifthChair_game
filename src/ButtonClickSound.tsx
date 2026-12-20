@@ -11,6 +11,7 @@ export default function ButtonClickSound() {
 
       const button = target.closest("button");
       if (!button || button.disabled) return;
+      if (button.hasAttribute("data-no-click-sound")) return;
 
       const sound = new Audio(CLICK_SOUND_URL);
       sound.volume = 0.45;
