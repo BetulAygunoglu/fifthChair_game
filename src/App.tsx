@@ -968,6 +968,9 @@ const HUMAN_BALANCED: Partial<
 
 /* AI probe results: 80% convincing. One small inconsistency each, and the
    inconsistencies only connect across probes (names, places, dates). */
+// NOTE: AI_PROBES.personal has exactly one answer per entry in QUESTIONS,
+// in the same order, so the AI answers the question the player asked.
+// If you add a question, add an answer for every character.
 const AI_PROBES: Record<
   CharId,
   {
@@ -985,8 +988,12 @@ const AI_PROBES: Record<
       "Wraps both hands round it. 'Oat milk at home since the ward switched.' Drinks this one black without comment. Cold hands, she says. Always.",
     ],
     personal: [
-      '"My brother Danny rang me from a lay-by at 2 a.m. once, just to talk. I sat on the ward steps in my scrubs. I never told anyone that." She smiles at the memory, then can\'t say what year, or which ward.',
       '"I kept a patient\'s ring in my pocket a whole shift, checked it forty times." Asked the patient\'s name, she hesitates. "Margaret. Or… it might have been Margaret."',
+      '"In my car outside the ward, after a double. Rain on the windscreen, some song on the radio. I let it all out." A minute later: "Not the car — the stairwell." She doesn\'t register the change, and her eyes stay dry.',
+      '"A hospital corridor. Strip lights sliding past, one after another, and someone humming." Asked which hospital: "A big one." Asked who was humming: "A nurse. Kind." Nothing in it has a name, a smell, or a street.',
+      '"Losing the steadiness in my hands. In my work that\'s everything. I think about it more than I let on." Her hands lie folded and perfectly still while she says it. Asked if it has started: "Not yet." Same even tone as every other answer.',
+      '"My brother Danny rang me from a lay-by at 2 a.m. once, just to talk. I sat on the ward steps in my scrubs. I miss him. I never call." She smiles at the memory, then can\'t say what year, or which ward.',
+      '"In my thirties, I think. I realised the work would never feel finished, and that was freeing, in a way." Asked when, exactly: "Oh, a while ago." The answer has a beginning, a middle and a tidy lesson. No mess in it anywhere.',
     ],
     phone: [
       "Cracked corner, 14% battery, rota screenshots, a blurry corridor photo. Brother's contact reads 'Marcus (brother)'. A draft text: 'sorry i was weird tuesday'.",
@@ -1008,7 +1015,11 @@ const AI_PROBES: Record<
     ],
     personal: [
       '"I failed a student I liked because I was tired and petty. 2014. I still know her name." Pressed, he gives it readily — then, a minute later, calls her by a different one and doesn\'t notice.',
-      "\"My sister Priya and I didn't speak for a year over Dad's house.\" Earlier tonight his sister was Anna. He says it warmly, with detail, like both are true.",
+      '"Last week, I think. A card from a former student. As Camus put it, we weep at the gap between the world and our wish for it." He\'s pleased with the line. Asked what the card said: "Something kind about my teaching." He doesn\'t laugh at himself for quoting.',
+      '"My father\'s study. Pipe smoke, a globe I could spin with one finger. I was four, perhaps." He tells it fluently, then, asked about the globe, says "my grandfather\'s, really." The room keeps its details; the people in it keep changing.',
+      '"That my students will outgrow my answers. A wise man said ageing is the long loss of certainty — Plato, or Aristotle, one of them." He gets the attribution wrong and doesn\'t joke about it. Not once does his own body come into it.',
+      "\"My sister Priya and I didn't speak for a year over Dad's house. I miss her. I'd never call.\" Earlier tonight his sister was Anna. He says it warmly, with detail, like both are true.",
+      '"When my doctorate stalled and I took the school job. I told myself it was a pause. It was a fork." Asked when, he says 2011, then "around 2013" a sentence later. The ending is a clean aphorism; he doesn\'t wince at it.',
     ],
     phone: [
       "47 tabs open, whiteboard photos, an accidental selfie of his own ear. Text thread with 'Anna (sister)': 'do NOT tell mum about the car'. Battery 23%.",
@@ -1030,7 +1041,11 @@ const AI_PROBES: Record<
     ],
     personal: [
       '"I ate a tray of failed macarons in the walk-in so my boss wouldn\'t see. Rose flavour. Hate rose now." She tells it beautifully. She told the cake story the same way. Same beats.',
-      "\"My sister Lou tasted my first croissant and cried.\" Earlier her sister was Bea. She says 'Lou' with total, warm certainty.",
+      '"Yesterday, at a wedding I was baking for. The bride\'s mother thanked me and it all came over me at once. It was beautiful." Asked if it was really crying, she says "Oh, absolutely." Asked if it wasn\'t, she says "Oh, absolutely."',
+      '"Flour on my gran\'s apron, a warm kitchen, the radio on. I felt so safe." There\'s no burn, no scar, no smell that went wrong — just warmth. Asked where the kitchen was: "Oh, one of those lovely old ones."',
+      "\"Losing my sense of taste. For a pastry chef, that's everything. We all fear that, don't you?\" She hands the question back and agrees with your answer before you've given one. It's a lovely, finished sentence. Nothing in it has happened to her yet.",
+      '"My sister Lou tasted my first croissant and cried. I miss her. I should ring." Earlier her sister was Bea. She says "Lou" with total, warm certainty.',
+      '"When I stopped chasing the shiny things and realised the joy is in the small moments. It\'s all I ever wanted." It arrives as one finished sentence: no stumble, no "um", nothing left over. Asked what the shiny things were: "Oh, you know, the usual."',
     ],
     phone: [
       "2,300 photos, mostly cakes, some of her own thumb. Lock screen: a sourdough starter named Clint. Text from 'BOSS': 'june. june. JUNE'.",
@@ -1051,8 +1066,12 @@ const AI_PROBES: Record<
       "One hand round the cup, other free. Old habit. 'Warm hands, cold case.' He hates that he said that. He also said it last session, word for word, to no one.",
     ],
     personal: [
-      '"My daughter Megan rang me from the hospital car park when the little one was born. I sat in my car and cried like a fool." Earlier his daughter was Kate.',
       "\"There was a kid. Witness. I told him he'd be fine.\" He stops. The story has a beginning and an end and nothing in the middle he'll touch.",
+      '"My daughter Megan rang me from the hospital car park when the little one was born. I sat in my car and cried like a fool." Earlier his daughter was Kate.',
+      '"A kitchen. A man\'s voice behind a door, saying he\'d be home soon. I stood very still and listened." Asked whose voice: "Someone who mattered." Asked which house: "It doesn\'t matter." He gives it like name, rank and number.',
+      '"Being underestimated. People stop asking you things once you\'re old. I noticed. I notice everything." The pause before "I notice everything" is practised. No knee, no hearing, no stairs. Just a line that would suit a profile of him.',
+      '"A man I worked with. Good man. We left things unfinished." Asked his name: "Better not." Asked why: "Better not." The door closes, politely, twice, in the same words.',
+      "\"Late nineties. A case went cold and I found I could live with it. That's when I knew.\" His voice doesn't change at all. He leaves a silence after it, the way he would for a suspect. Nothing is behind it.",
     ],
     phone: [
       "Font size enormous. Three favourites, one is 'DO NOT PICK UP'. Photos: a dog, a receipt, the same dog asleep. Thread with 'Kate': 'ok' / 'dad that was your thumb' / 'ok'.",
@@ -1074,7 +1093,11 @@ const AI_PROBES: Record<
     ],
     personal: [
       '"I froze on stage in Manchester, full blank, eight bars of nothing." Earlier tonight the freeze was Leeds. He tells it with the same crisps, same van, same doors.',
+      '"Last week, on a train, watching the fields go gold. I cried because the light was so beautiful it sounded like a chord." Asked what set it off, he says "the light" again — same wording, same rhythm. It resolves into a lyric before it ever becomes a memory.',
       '"Mum danced with a wooden spoon, me on a chair to reach the counter. I can hum the song. Can\'t name it." He hums four bars. Perfectly. Twice, identically.',
+      '"My voice, someday. Time is a tide; every year it takes a note off the shore." Asked if his voice has changed: "Not yet." No cracked top note, no transposed songs, no gig he skipped. Just a metaphor with a tidy cadence.',
+      '"Someone from the road. We were two radios on different stations. I still hear her in the static." Asked her name: "It\'s better as a song." No thing she said, no thing he kept. The mess has been edited out.',
+      "\"When a crowd sang my words back and I understood they weren't mine anymore. That's when you stop being a person and start being a song.\" It lands like a closing line, and his smile arrives a half beat after the last word, right on cue.",
     ],
     phone: [
       "Cracked screen, 9%, 61 voice memos: 'idea FINAL', 'idea FINAL2', 'idea do not delete'. Text thread: 'u alive?' fourteen times. Draft, unsent for months: 'the song was about you. obviously.'",
@@ -2147,7 +2170,14 @@ export default function App() {
   const variant = (count = 3) => Math.floor(Math.random() * count);
 
   const probeText = (c: Character, kind: ProbeKind, v: number) => {
-    if (c.id === aiId) return rand(AI_PROBES[c.id][kind]);
+    if (c.id === aiId) {
+      if (kind === "personal") {
+        // One AI answer per question, same order as QUESTIONS.
+        const answers = AI_PROBES[c.id].personal;
+        return answers[v % answers.length];
+      }
+      return rand(AI_PROBES[c.id][kind]);
+    }
     // Tonight's decoy probes suspicious; other humans only occasionally do.
     if (c.id === decoyId && Math.random() < 0.85)
       return DECOY[c.id].probe[kind];
