@@ -2141,7 +2141,10 @@ export default function App() {
     });
     return true;
   }
-  const variant = () => Math.floor(Math.random() * 3);
+  // Picks a random index in [0, count). Coffee / phone / startle each have 3
+  // human lines per character, but the "taken aside" probe has one line per
+  // entry in QUESTIONS, so it must be allowed to reach all of them.
+  const variant = (count = 3) => Math.floor(Math.random() * count);
 
   const probeText = (c: Character, kind: ProbeKind, v: number) => {
     if (c.id === aiId) return rand(AI_PROBES[c.id][kind]);
@@ -2150,7 +2153,8 @@ export default function App() {
       return DECOY[c.id].probe[kind];
     const alt = HUMAN_ALT[c.id]?.[kind];
     if (alt && Math.random() < 0.25) return alt;
-    return c[`${kind}Human` as const][v];
+    const lines = c[`${kind}Human` as const];
+    return lines[v % lines.length];
   };
   function doCoffee() {
     if (!spend("coffee:all", "Coffee served to everyone")) return;
@@ -2216,7 +2220,7 @@ export default function App() {
     setFocusId(null);
     setTargeting(null);
     const c = byId(target);
-    const v = variant();
+    const v = variant(QUESTIONS.length);
     const observation = `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${probeText(c, "personal", v)}`;
     addClue(
       `PROBE — ${c.name}, taken aside`,
