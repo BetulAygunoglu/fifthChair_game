@@ -1687,6 +1687,7 @@ export default function App() {
   const accusedPlaythroughRef = useRef<string | null>(null);
   const sentSaveKeysRef = useRef<Set<string>>(new Set());
   const feedRef = useRef<HTMLDivElement>(null);
+  const eventCardRef = useRef<HTMLDivElement>(null);
   const aiRef = useRef<CharId>("mara");
   const nearBottomRef = useRef(true);
   const usedQuietRef = useRef<Set<string>>(new Set());
@@ -2083,6 +2084,14 @@ export default function App() {
       setAccusing(true);
     }
   }, [timeLeft, phase, pendingEvent, eventsDone, accusing, frozen, paused]);
+
+  useEffect(() => {
+    if (!pendingEvent || paused || accusing) return;
+    const eventCard = eventCardRef.current;
+    if (!eventCard) return;
+    eventCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    eventCard.focus({ preventScroll: true });
+  }, [pendingEvent, paused, accusing]);
 
   /* ---- actions ---- */
   function addClue(
@@ -2775,7 +2784,13 @@ export default function App() {
 
             {/* event */}
             {pendingEvent && (
-              <div className="fade-up mt-5 border border-[var(--amber)] bg-[var(--surface2)] px-4 py-4">
+              <div
+                ref={eventCardRef}
+                tabIndex={-1}
+                role="region"
+                aria-label="New room event"
+                className="fade-up mt-5 border border-[var(--amber)] bg-[var(--surface2)] px-4 py-4 focus:outline focus:outline-2 focus:outline-[var(--amber)]"
+              >
                 <p className="flex items-center gap-2 text-xs tracking-[0.3em] text-[var(--amber)]">
                   {pendingEvent.kind === "hiding" ? (
                     <Hand size={14} />
@@ -2827,6 +2842,17 @@ export default function App() {
                     {frozen ? "TRANSCRIPT — FROZEN" : "TRANSCRIPT — LIVE FEED"}
                   </p>
                   <div className="relative">
+                    {pendingEvent && !frozen && (
+                      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-3 pt-3">
+                        <p
+                          role="status"
+                          aria-live="polite"
+                          className="fade-up border border-[var(--amber-dim)] bg-black/70 px-5 py-3 text-xs tracking-[0.25em] text-[var(--amber)] shadow-lg backdrop-blur-sm"
+                        >
+                          WAITING FOR EVENT RESPONSE
+                        </p>
+                      </div>
+                    )}
                     <div
                       ref={feedRef}
                       onScroll={onFeedScroll}
