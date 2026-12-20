@@ -23,6 +23,8 @@ import juneImg from "./assets/b0539ec31dad69d0-image_a7a9f9e6b133.webp";
 import victorImg from "./assets/b45f9bdef4b26f0f-image_17a873d335c6.webp";
 import renImg from "./assets/69d08886edc6e3fb-image_7a494158957a.webp";
 import BackgroundMusic from "./BackgroundMusic";
+import ButtonClickSound from "./ButtonClickSound";
+import TranscriptNotificationSound from "./TranscriptNotificationSound";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
 
 /* ============================== DATA ============================== */
@@ -2370,6 +2372,8 @@ export default function App() {
         paddingTop: "var(--safe-area-inset-top)",
       }}
     >
+      <ButtonClickSound />
+      <TranscriptNotificationSound transcript={transcript} />
       <BackgroundMusic />
 
       {phase === "intro" && (
