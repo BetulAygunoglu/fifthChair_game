@@ -26,6 +26,7 @@ import BackgroundMusic from "./BackgroundMusic";
 import ButtonClickSound from "./ButtonClickSound";
 import TranscriptNotificationSound from "./TranscriptNotificationSound";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
+import coffeePourSoundUrl from "./assets/coffee-pouring-into-a-cup.mp3";
 
 const GLASS_BREAK_SOUND_URL =
   "https://audiocdn.epidemicsound.com/lqmp3/01KHXV0XG4SKX5GSYX60WSVSPP.mp3";
@@ -2132,6 +2133,11 @@ export default function App() {
   };
   function doCoffee() {
     if (!spend("coffee:all", "Coffee served to everyone")) return;
+    const coffeeSound = new Audio(coffeePourSoundUrl);
+    coffeeSound.volume = 0.8;
+    void coffeeSound.play().catch(() => {
+      // Browsers can reject playback if the interaction is not recognized.
+    });
     setFocusId(null);
     setTargeting(null);
     const v = variant();
