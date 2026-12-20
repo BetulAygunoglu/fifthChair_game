@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/backgroundmusic.tsx","./src/buttonclicksound.tsx","./src/transcriptnotificationsound.tsx","./src/main.tsx","./src/vite-env.d.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/backgroundmusic.tsx","./src/buttonclicksound.tsx","./src/transcriptnotificationsound.tsx","./src/analytics.ts","./src/main.tsx","./src/vite-env.d.ts"],"version":"5.9.3"}
