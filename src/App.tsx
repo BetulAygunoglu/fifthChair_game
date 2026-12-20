@@ -29,6 +29,10 @@ import ButtonClickSound from "./ButtonClickSound";
 import TranscriptNotificationSound from "./TranscriptNotificationSound";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
 import coffeePourSoundUrl from "./assets/coffee-pouring-into-a-cup.mp3";
+import checkPhoneSoundUrl from "./assets/check-a-phone.mp3";
+import takeAsideSoundUrl from "./assets/take-someone-aside.mp3";
+import gameWonSoundUrl from "./assets/game-won.mp3";
+import gameLostSoundUrl from "./assets/game-lost.mp3";
 
 const GLASS_BREAK_SOUND_URL =
   "https://audiocdn.epidemicsound.com/lqmp3/01KHXV0XG4SKX5GSYX60WSVSPP.mp3";
@@ -2241,6 +2245,13 @@ export default function App() {
       setFocusId(null);
       return;
     }
+    const actionSound = new Audio(
+      kind === "phone" ? checkPhoneSoundUrl : takeAsideSoundUrl,
+    );
+    actionSound.volume = 0.8;
+    void actionSound.play().catch(() => {
+      // Browsers can reject playback if the interaction is not recognized.
+    });
     setFocusId(null);
     setTargeting(kind);
     // Bring the glowing portraits into view — on a phone the actions sit
@@ -2313,6 +2324,19 @@ export default function App() {
     const score = correct
       ? 500 + timeLeft * 2 + tokens * 100 + clues.length * 25
       : 100 + clues.length * 25;
+    if (correct) {
+      const wonSound = new Audio(gameWonSoundUrl);
+      wonSound.volume = 0.8;
+      void wonSound.play().catch(() => {
+        // Browsers can reject playback if the interaction is not recognized.
+      });
+    } else {
+      const lostSound = new Audio(gameLostSoundUrl);
+      lostSound.volume = 0.8;
+      void lostSound.play().catch(() => {
+        // Browsers can reject playback if the interaction is not recognized.
+      });
+    }
     setResult({ accused: accusePick, correct, score });
     setAccusing(false);
     setPhase("ended");
@@ -2340,6 +2364,72 @@ export default function App() {
       (observation) => observation.characterId === notesCharacterId,
     ),
   );
+  const answerAnalysis = (line: Line, index: number) => {
+    const text = line.text.toLowerCase();
+    const words = text
+      .replace(/[^a-z0-9çğıöşü\s'-]/gi, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 3);
+    const uniqueWords = new Set(words);
+    const previous = transcript[index - 1];
+    const previousWords = new Set(
+      (previous?.text.toLowerCase().match(/[a-z0-9çğıöşü'-]{4,}/gi) ?? [])
+    );
+    let overlap = 0;
+    uniqueWords.forEach((word) => {
+      if (previousWords.has(word)) overlap++;
+    });
+    const mirroring =
+      uniqueWords.size === 0
+        ? 0
+        : Math.min(100, Math.round((overlap / uniqueWords.size) * 170));
+
+    const numberMatches = line.text.match(/\b\d+(?:[.:,%]\d+)?\b/g)?.length ?? 0;
+    const formalPhrases =
+      (/\b(it is worth considering|ultimately|building on|each (?:side|perspective)|a thoughtful approach|depends on context)\b/i.test(
+        line.text,
+      ) ? 38 : 0);
+    const listMarkers =
+      (line.text.match(/[,;:]/g)?.length ?? 0) +
+      (line.text.match(/[()]/g)?.length ?? 0);
+    const aiAdjusted =
+      line.speaker === aiId ? 24 : line.speaker === decoyId ? 8 : 3;
+    const overPrecise = Math.min(
+      100,
+      Math.max(
+        0,
+        aiAdjusted +
+          Math.min(34, numberMatches * 10) +
+          formalPhrases +
+          Math.min(18, listMarkers * 4),
+      ),
+    );
+
+    return {
+      mirroring: Math.max(0, Math.min(100, mirroring + (line.speaker === aiId ? 8 : 0))),
+      overPrecise,
+    };
+  };
+  const characterAnswers = transcript
+    .map((line, index) => ({ line, index, analysis: answerAnalysis(line, index) }))
+    .filter(({ line }) => line.speaker === notesCharacterId);
+  const aggregateAnswerAnalysis =
+    characterAnswers.length === 0
+      ? { mirroring: 0, overPrecise: 0 }
+      : {
+          mirroring: Math.round(
+            characterAnswers.reduce(
+              (total, answer) => total + answer.analysis.mirroring,
+              0,
+            ) / characterAnswers.length,
+          ),
+          overPrecise: Math.round(
+            characterAnswers.reduce(
+              (total, answer) => total + answer.analysis.overPrecise,
+              0,
+            ) / characterAnswers.length,
+          ),
+        };
 
   /* ============================== SHARED UI ============================== */
   // Number sessions chronologically (Session 01 = the first ever played),
@@ -2936,6 +3026,44 @@ export default function App() {
                         </p>
                       </div>
                     </div>
+                      <div className="mt-4 border-t border-[var(--line)] pt-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="text-[10px] tracking-[0.25em] text-[var(--amber)]">
+                            ANSWER ANALYSIS
+                          </p>
+                          <span className="text-[10px] text-[var(--faint)]">
+                            {characterAnswers.length} ANSWER{characterAnswers.length === 1 ? "" : "S"}
+                          </span>
+                        </div>
+                        {characterAnswers.length === 0 ? (
+                          <p className="border border-dashed border-[var(--line)] px-3 py-3 text-sm text-[var(--faint)]">
+                            No spoken answers yet.
+                          </p>
+                        ) : (
+                          <div className="border border-[var(--line)] bg-black/10 px-3 py-3">
+                            {[
+                              ["Mirroring", aggregateAnswerAnalysis.mirroring, "var(--amber)"],
+                              ["Over-precise", aggregateAnswerAnalysis.overPrecise, "#8f9bb3"],
+                            ].map(([label, value, color]) => (
+                              <div key={String(label)} className="mt-2.5 first:mt-0">
+                                <div className="mb-1 flex items-center justify-between text-[10px] tracking-[0.12em]">
+                                  <span className="text-[var(--muted)]">{label}</span>
+                                  <span className="text-[var(--ink)]">{value}%</span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
+                                  <div
+                                    className="h-full rounded-full transition-[width] duration-500"
+                                    style={{
+                                      width: `${value}%`,
+                                      backgroundColor: String(color),
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     {notesClues.length === 0 ? (
                       <p className="mt-4 border border-dashed border-[var(--line)] px-3 py-4 text-sm text-[var(--faint)]">
                         No clues filed for {notesCharacter.name} yet. Use a
@@ -3026,6 +3154,7 @@ export default function App() {
                               : null
                       }
                       onClick={() => onTargetedAction("aside")}
+                      suppressClickSound
                     />
                     <ActionBtn
                       icon={<Smartphone size={17} />}
@@ -3052,6 +3181,7 @@ export default function App() {
                               : null
                       }
                       onClick={() => onTargetedAction("phone")}
+                      suppressClickSound
                     />
                     <ActionBtn
                       icon={<GlassWater size={17} />}
