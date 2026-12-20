@@ -18,6 +18,8 @@ import {
   Stamp,
   Pause,
   Play,
+  CircleHelp,
+  UserCheck,
 } from "lucide-react";
 import maraImg from "./assets/98589542cacf5558-image_2e89f1fe14f6.webp";
 import eliasImg from "./assets/6868df8c02961b7a-image_18252e1d539f.webp";
@@ -28,6 +30,7 @@ import BackgroundMusic from "./BackgroundMusic";
 import ButtonClickSound from "./ButtonClickSound";
 import TranscriptNotificationSound from "./TranscriptNotificationSound";
 import { track } from "./analytics";
+import { MAX_HINTS, pickHintTarget } from "./hints";
 import roomImg from "./assets/f25a1c013bbd6dc2-image_e6929e24295f.webp";
 import coffeePourSoundUrl from "./assets/coffee-pouring-into-a-cup.mp3";
 import checkPhoneSoundUrl from "./assets/check-a-phone.mp3";
@@ -145,6 +148,45 @@ const TOPICS: {
       "Building on what was said, consistency over time is what really earns confidence.",
       "Ultimately, it depends on context. A compassionate approach usually serves everyone best.",
     ],
+  },
+];
+
+// First-run tutorial. Shown once automatically, reopen with HOW TO PLAY.
+const TUTORIAL_KEY = "fifth-chair-tutorial-seen";
+function tutorialSeen(): boolean {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function markTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_KEY, "1");
+  } catch {
+    // Private browsing: the tutorial may show again next time. Harmless.
+  }
+}
+const TUTORIAL_STEPS: { title: string; body: string }[] = [
+  {
+    title: "Find the machine.",
+    body: "Five people sit around the table. Four are human. One is a machine built to pass as one of them. You have five minutes and a single accusation, so make it count.",
+  },
+  {
+    title: "Listen first.",
+    body: "They debate a topic. Notice what people say about their own lives: names, places, years, family. Real people repeat themselves and change their minds. Keep track, because the machine's story is the one that quietly stops adding up.",
+  },
+  {
+    title: "Probe, within limits.",
+    body: "You have 4 tokens. Serve coffee or drop a glass to watch everyone at once, or take one person aside (you choose the question) or check one person's phone. Each probe costs a token and 30 seconds, and each person can be probed once.",
+  },
+  {
+    title: "Cross-check, don't convict.",
+    body: "Compare every clue with the chat and with each other: a real person keeps the same names everywhere. But one odd answer proves little. The machine sometimes passes a probe, and humans can act strangely. Look for clues that agree, and mark people suspect, unsure or clear in your notes.",
+  },
+  {
+    title: "Hints and the verdict.",
+    body: "Spend a token to ask the observer, who rules out one person as human with no time cost. When you are ready, make your accusation. It is final, and unspent tokens and time left raise your score.",
   },
 ];
 
@@ -1637,7 +1679,13 @@ interface Line {
   text: string;
 }
 // What a clue observation really was. Only shown to the player at the end.
-type ClueSource = "ai-tell" | "ai-passed" | "decoy" | "human-odd" | "human";
+type ClueSource =
+  | "ai-tell"
+  | "ai-passed"
+  | "decoy"
+  | "human-odd"
+  | "human"
+  | "hint";
 interface Clue {
   id: number;
   title: string;
@@ -1649,6 +1697,8 @@ interface Clue {
 
 // One plain-language line per clue for the debrief screen.
 function clueVerdict(clue: Clue, aiId: CharId, decoyId: CharId): string {
+  if (clue.observations.some((o) => o.source === "hint"))
+    return "The observer's hint: that person was confirmed human.";
   const ai = clue.observations.find((o) => o.characterId === aiId);
   const decoy = clue.observations.find(
     (o) => o.characterId === decoyId && o.source === "decoy",
@@ -1721,6 +1771,8 @@ export default function App() {
   const [targeting, setTargeting] = useState<"aside" | "phone" | null>(null);
   // After choosing who to take aside, the player picks which question to ask.
   const [askingAbout, setAskingAbout] = useState<CharId | null>(null);
+  // Tutorial step index while the how-to-play guide is open, otherwise null.
+  const [tutorial, setTutorial] = useState<number | null>(null);
   // Which question went to whom this session (shown in the menu for comparing).
   const [asked, setAsked] = useState<{ target: CharId; question: number }[]>([]);
   const [shattering, setShattering] = useState(false);
@@ -2080,6 +2132,7 @@ export default function App() {
     setSpeaking(q[0].speaker);
     setPhase("playing");
     window.scrollTo({ top: 0 });
+    if (!tutorialSeen()) openTutorial();
   }
 
   /* ---- clocks ---- */
@@ -2139,6 +2192,16 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [targeting]);
+
+  // Esc closes the how-to-play guide (same as SKIP).
+  useEffect(() => {
+    if (tutorial === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeTutorial();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tutorial]);
 
   // The question menu: Esc closes it, and it scrolls into view when it opens
   // (on a phone the portraits sit well above the actions).
@@ -2240,16 +2303,25 @@ export default function App() {
     return () => clearTimeout(to);
   }, [newClueId, clues]);
 
-  function spend(key: string, label: string): boolean {
+  function spend(key: string, label: string, seconds = 30): boolean {
     if (frozen || paused || tokens <= 0 || used.includes(key)) return false;
     setTokens((t) => t - 1);
     setUsed((u) => [...u, key]);
-    setTimeLeft((s) => Math.max(0, s - 30));
+    if (seconds > 0) setTimeLeft((s) => Math.max(0, s - seconds));
     setFeedback({
       id: Date.now(),
-      text: `${label} — 1 token spent · −30 seconds · clue filed below`,
+      text: `${label} — 1 token spent${seconds > 0 ? ` · −${seconds} seconds` : ""} · clue filed below`,
     });
     return true;
+  }
+  function openTutorial() {
+    setPaused(true);
+    setTutorial(0);
+  }
+  function closeTutorial() {
+    markTutorialSeen();
+    setTutorial(null);
+    setPaused(false);
   }
   // Picks a random index in [0, count). Coffee / phone / startle each have 3
   // human lines per character, but the "taken aside" probe has one line per
@@ -2369,6 +2441,35 @@ export default function App() {
       observation,
       "Observer note: names, dates, places. Write them down. A real life connects to itself; a cover story only resembles one.",
       [{ characterId: c.id, text: observation, source: answer.source }],
+    );
+  }
+  // The observer rules out one person as human: costs a token, no time. The
+  // pick is never the machine (see hints.ts), and it is marked CLEAR for you.
+  function doHint() {
+    const hinted = used
+      .filter((k) => k.startsWith("hint:"))
+      .map((k) => k.slice("hint:".length) as CharId);
+    if (hinted.length >= MAX_HINTS) return;
+    const target = pickHintTarget(
+      CHARACTERS.map((c) => c.id),
+      aiId,
+      marks,
+      hinted,
+    );
+    if (!target) return;
+    if (!spend(`hint:${target}`, "Observer hint", 0)) return;
+    track.probeUsed("hint", target, tokens - 1);
+    setFocusId(null);
+    setTargeting(null);
+    setAskingAbout(null);
+    setMarks((prev) => ({ ...prev, [target]: "clear" }));
+    const c = byId(target);
+    const text = `The observer checks the file and tells you quietly: ${c.name} is human. Whatever they did tonight, they are not the machine.`;
+    addClue(
+      `HINT — The observer rules out ${c.name}`,
+      text,
+      "Observer note: one fewer person to suspect. It does not say who the machine is, and it cost you a token.",
+      [{ characterId: c.id, text, source: "hint" }],
     );
   }
   function doPhone(target: CharId) {
@@ -2525,6 +2626,7 @@ export default function App() {
         score,
         timeLeft,
         tokensLeft: tokens,
+        hints: used.filter((k) => k.startsWith("hint:")).length,
         clues: clues.length,
         realTells: clues.filter((cl) =>
           cl.observations.some((o) => o.source === "ai-tell"),
@@ -2542,6 +2644,7 @@ export default function App() {
   }
 
   const focus = focusId ? byId(focusId) : null;
+  const tutorialStep = tutorial !== null ? TUTORIAL_STEPS[tutorial] : null;
   const notesCharacter = byId(notesCharacterId);
   const notesClues = clues.filter((clue) =>
     clue.observations.some(
@@ -2776,7 +2879,7 @@ export default function App() {
                   ],
                   [
                     "02 — PROBE",
-                    "4 tokens: coffee, a private question, a phone, a dropped glass. Each costs 30 seconds.",
+                    "4 tokens: coffee, a private question, a phone, a dropped glass, or a hint. Probes cost 30 seconds too.",
                   ],
                   [
                     "03 — ACCUSE",
@@ -2859,6 +2962,14 @@ export default function App() {
                 className="border border-[var(--red)] px-3 py-1.5 text-[11px] tracking-[0.25em] text-[var(--red)] hover:bg-[var(--red)] hover:text-white transition-colors"
               >
                 MAKE THE ACCUSATION
+              </button>
+              <button
+                type="button"
+                disabled={frozen || accusing}
+                onClick={openTutorial}
+                className="flex items-center gap-2 border border-[var(--amber-dim)] px-3 py-1.5 text-[11px] tracking-[0.25em] text-[var(--amber)] hover:border-[var(--amber)] hover:bg-[var(--amber)] hover:text-black transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <CircleHelp size={14} /> HOW TO PLAY
               </button>
               <button
                 type="button"
@@ -3434,6 +3545,23 @@ export default function App() {
                       }
                       onClick={doStartle}
                     />
+                    <ActionBtn
+                      icon={<UserCheck size={17} />}
+                      label="Ask the observer"
+                      sub="Rules out one person as human. No time cost"
+                      suppressClickSound
+                      exhausted={
+                        frozen
+                          ? "SESSION ENDED"
+                          : tokens <= 0
+                            ? "NO TOKENS LEFT"
+                            : used.filter((k) => k.startsWith("hint:"))
+                                  .length >= MAX_HINTS
+                              ? "HINTS USED"
+                              : null
+                      }
+                      onClick={doHint}
+                    />
                   </div>
                   {feedback && (
                     <p
@@ -3751,7 +3879,76 @@ export default function App() {
         </main>
       )}
 
-      {paused && phase === "playing" && !accusing && (
+      {tutorial !== null && tutorialStep && phase === "playing" && !accusing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tutorial-title"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 px-4"
+        >
+          <div className="w-full max-w-md border border-[var(--amber-dim)] bg-[var(--surface)] px-6 py-7">
+            <p className="flex items-center justify-between text-xs tracking-[0.3em] text-[var(--amber)]">
+              <span>
+                HOW TO PLAY — {tutorial + 1}/{TUTORIAL_STEPS.length}
+              </span>
+              <span className="flex gap-1.5" aria-hidden="true">
+                {TUTORIAL_STEPS.map((s, i) => (
+                  <span
+                    key={s.title}
+                    className={`h-1.5 w-1.5 rounded-full ${i === tutorial ? "bg-[var(--amber)]" : "bg-[var(--line)]"}`}
+                  />
+                ))}
+              </span>
+            </p>
+            <h2
+              id="tutorial-title"
+              className="font-display mt-3 text-3xl font-bold"
+            >
+              {tutorialStep.title}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]/90">
+              {tutorialStep.body}
+            </p>
+            <p className="mt-3 text-xs text-[var(--muted)]">
+              The clock and conversation are paused while you read.
+            </p>
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={closeTutorial}
+                className="border border-[var(--line)] px-3 py-2 text-[11px] tracking-[0.25em] text-[var(--muted)] hover:border-[var(--amber)] hover:text-[var(--amber)] transition-colors"
+              >
+                SKIP
+              </button>
+              <div className="ml-auto flex gap-2">
+                {tutorial > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTutorial(tutorial - 1)}
+                    className="border border-[var(--amber-dim)] px-4 py-2 text-[11px] tracking-[0.25em] text-[var(--amber)] hover:border-[var(--amber)] transition-colors"
+                  >
+                    BACK
+                  </button>
+                )}
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() =>
+                    tutorial === TUTORIAL_STEPS.length - 1
+                      ? closeTutorial()
+                      : setTutorial(tutorial + 1)
+                  }
+                  className="inline-flex items-center gap-2 border border-[var(--amber)] bg-[var(--amber)] px-5 py-2 text-xs font-bold tracking-[0.25em] text-black"
+                >
+                  {tutorial === TUTORIAL_STEPS.length - 1 ? "START" : "NEXT"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {paused && tutorial === null && phase === "playing" && !accusing && (
         <div
           role="dialog"
           aria-modal="true"

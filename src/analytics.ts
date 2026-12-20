@@ -1,6 +1,6 @@
 import type { CharId, TopicId } from "./App";
 
-type Probe = "phone" | "coffee" | "aside" | "glass";
+type Probe = "phone" | "coffee" | "aside" | "glass" | "hint";
 type ProbeCharacter = CharId | "all";
 type PostHogClient = typeof import("posthog-js").default;
 type AnalyticsProperties = Record<string, string | number | boolean>;
