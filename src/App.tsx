@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Coffee,
   Smartphone,
@@ -1628,6 +1628,7 @@ export default function App() {
   const [aiId, setAiId] = useState<CharId>("mara");
   const [decoyId, setDecoyId] = useState<CharId>("june");
   const [targeting, setTargeting] = useState<"aside" | "phone" | null>(null);
+  const [shattering, setShattering] = useState(false);
   const [feedback, setFeedback] = useState<{ id: number; text: string } | null>(
     null,
   );
@@ -2159,6 +2160,8 @@ export default function App() {
     void glassSound.play().catch(() => {
       // Browsers can reject playback if the interaction is not recognized.
     });
+    setShattering(true);
+    window.setTimeout(() => setShattering(false), 1400);
     setFocusId(null);
     setTargeting(null);
     const v = variant();
@@ -2393,7 +2396,7 @@ export default function App() {
   return (
     <div
       data-safe-area-inset-root="true"
-      className="grain min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--ink)]"
+      className={`grain min-h-screen ${shattering ? "room-shake" : ""} overflow-x-clip bg-[var(--bg)] text-[var(--ink)]`}
       style={{
         boxSizing: "border-box",
         paddingTop: "var(--safe-area-inset-top)",
@@ -2402,6 +2405,40 @@ export default function App() {
       <ButtonClickSound />
       <TranscriptNotificationSound transcript={transcript} />
       <BackgroundMusic />
+
+      <style>{`
+        @keyframes roomShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-6px,2px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}}
+        .room-shake{animation:roomShake .45s ease-in-out}
+        @keyframes shatterFlash{0%{opacity:.55}100%{opacity:0}}
+        .shatter-flash{background:radial-gradient(circle at 50% 78%,rgba(255,240,200,.9),transparent 55%);animation:shatterFlash .5s ease-out forwards}
+        @keyframes cracksIn{0%{opacity:0}12%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+        .shatter-cracks{animation:cracksIn 1.4s ease-out forwards}
+        @keyframes shardFly{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),46vh) rotate(var(--rot))}}
+        .shard{position:absolute;background:linear-gradient(135deg,rgba(232,221,201,.95),rgba(217,154,61,.35));clip-path:polygon(50% 0,100% 100%,0 82%);animation:shardFly 1.15s cubic-bezier(.2,.7,.3,1) forwards}
+      `}</style>
+      {shattering && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-[70] overflow-hidden">
+          <div className="shatter-flash absolute inset-0" />
+          <svg className="shatter-cracks absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {["M50 78 L38 52 L30 30","M50 78 L47 48 L52 22","M50 78 L63 55 L76 38","M50 78 L28 66 L12 62","M50 78 L72 70 L90 74","M50 78 L42 88 L36 100","M50 78 L60 90 L68 100","M38 52 L47 48 L63 55","M30 30 L52 22 L76 38"].map((d) => (
+              <path key={d} d={d} fill="none" stroke="rgba(232,221,201,.85)" strokeWidth="0.35" />
+            ))}
+            <circle cx="50" cy="78" r="2.2" fill="none" stroke="rgba(217,154,61,.9)" strokeWidth="0.4" />
+          </svg>
+          {Array.from({ length: 26 }).map((_, i) => {
+            const shardStyle = {
+              left: 42 + ((i * 37) % 18) + "%",
+              top: "76%",
+              width: 3 + (i % 4) * 2,
+              height: 6 + (i % 5) * 3,
+              "--dx": ((i * 53) % 41) - 20 + "vw",
+              "--rot": ((i * 97) % 540) - 270 + "deg",
+              animationDelay: (i % 6) * 28 + "ms",
+            } as CSSProperties;
+            return <span key={i} className="shard" style={shardStyle} />;
+          })}
+        </div>
+      )}
 
       {phase === "intro" && (
         <main className="relative">
@@ -2838,8 +2875,7 @@ export default function App() {
                       <img
                         src={notesCharacter.img}
                         alt=""
-                        style={{ width: 56, height: 56, flex: "none" }}
-                        className="border border-[var(--amber-dim)] object-cover object-top"
+                        className="h-14 w-14 border border-[var(--amber-dim)] object-cover object-top shadow-[0_0_0_1px_rgba(217,154,61,.35)]"
                       />
                       <div>
                         <h2 className="font-display text-xl font-bold">
@@ -3431,7 +3467,7 @@ function ActionBtn({
   onClick,
   suppressClickSound = false,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   sub: string;
   exhausted: string | null;
