@@ -47,11 +47,18 @@ export const track = {
   gameStarted(topic: TopicId): void {
     capture("game_started", { topic });
   },
-  probeUsed(probe: Probe, character: ProbeCharacter, tokensLeft: number): void {
+  probeUsed(
+    probe: Probe,
+    character: ProbeCharacter,
+    tokensLeft: number,
+    question?: number,
+  ): void {
     capture("probe_used", {
       probe,
       character,
       tokens_left: tokensLeft,
+      // Which aside question (index into QUESTIONS) the player chose.
+      ...(question === undefined ? {} : { question }),
     });
   },
   disturbClicked(character: CharId): void {

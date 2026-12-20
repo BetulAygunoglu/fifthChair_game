@@ -1719,6 +1719,10 @@ export default function App() {
   const [aiId, setAiId] = useState<CharId>("mara");
   const [decoyId, setDecoyId] = useState<CharId>("june");
   const [targeting, setTargeting] = useState<"aside" | "phone" | null>(null);
+  // After choosing who to take aside, the player picks which question to ask.
+  const [askingAbout, setAskingAbout] = useState<CharId | null>(null);
+  // Which question went to whom this session (shown in the menu for comparing).
+  const [asked, setAsked] = useState<{ target: CharId; question: number }[]>([]);
   const [shattering, setShattering] = useState(false);
   const [feedback, setFeedback] = useState<{ id: number; text: string } | null>(
     null,
@@ -2051,6 +2055,8 @@ export default function App() {
     setFocusId(null);
     setClues([]);
     setUsed([]);
+    setAskingAbout(null);
+    setAsked([]);
     setPendingEvent(null);
     setEventsDone(0);
     setAccusing(false);
@@ -2133,6 +2139,27 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [targeting]);
+
+  // The question menu: Esc closes it, and it scrolls into view when it opens
+  // (on a phone the portraits sit well above the actions).
+  useEffect(() => {
+    if (!askingAbout) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAskingAbout(null);
+    };
+    window.addEventListener("keydown", onKey);
+    const to = setTimeout(
+      () =>
+        document
+          .getElementById("question-menu")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      60,
+    );
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearTimeout(to);
+    };
+  }, [askingAbout]);
 
   // Brief feedback after a probe is spent.
   useEffect(() => {
@@ -2327,13 +2354,14 @@ export default function App() {
       observations,
     );
   }
-  function doAside(target: CharId) {
+  function doAside(target: CharId, v: number) {
     if (!spend(`aside:${target}`, `${byId(target).name} taken aside`)) return;
-    track.probeUsed("aside", target, tokens - 1);
+    track.probeUsed("aside", target, tokens - 1, v);
     setFocusId(null);
     setTargeting(null);
+    setAskingAbout(null);
+    setAsked((prev) => [...prev, { target, question: v }]);
     const c = byId(target);
-    const v = variant(QUESTIONS.length);
     const answer = probeResult(c, "personal", v);
     const observation = `You ask: “${QUESTIONS[v]}”\n\n${c.name}: ${answer.text}`;
     addClue(
@@ -2365,6 +2393,7 @@ export default function App() {
      from a previous action or portrait click ever carries into a label. */
   function onTargetedAction(kind: "aside" | "phone") {
     if (frozen || paused) return; // session ended or paused — no actions
+    setAskingAbout(null);
     if (targeting === kind) {
       setTargeting(null);
       setFocusId(null);
@@ -2395,7 +2424,7 @@ export default function App() {
       if (used.includes(`${targeting}:${id}`)) return; // already probed: pick another
       const kind = targeting;
       setTargeting(null);
-      if (kind === "aside") doAside(id);
+      if (kind === "aside") setAskingAbout(id); // choose the question next
       else doPhone(id);
       return;
     }
@@ -2887,8 +2916,9 @@ export default function App() {
                     : "Whose phone do you check?"}
                 </p>
                 <span className="text-xs text-[var(--muted)]">
-                  Tap a glowing portrait — it happens immediately. 1 token · −30
-                  seconds.
+                  {targeting === "aside"
+                    ? "Tap a glowing portrait, then choose your question. 1 token · −30 seconds."
+                    : "Tap a glowing portrait — it happens immediately. 1 token · −30 seconds."}
                 </span>
                 <button
                   type="button"
@@ -2897,6 +2927,56 @@ export default function App() {
                 >
                   CANCEL
                 </button>
+              </div>
+            )}
+
+            {/* question menu: opens after choosing who to take aside */}
+            {askingAbout && !frozen && !accusing && (
+              <div
+                id="question-menu"
+                className="fade-up mt-6 border border-[var(--amber)] bg-[var(--surface2)] px-4 py-4"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <Crosshair
+                    size={16}
+                    className="shrink-0 text-[var(--amber)]"
+                  />
+                  <p className="font-display text-lg italic sm:text-xl">
+                    What do you ask {byId(askingAbout).name}?
+                  </p>
+                  <span className="text-xs text-[var(--muted)]">
+                    Pick one question. 1 token · −30 seconds.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAskingAbout(null)}
+                    className="ml-auto border border-[var(--line)] px-3 py-1.5 text-[11px] tracking-[0.25em] text-[var(--muted)] hover:border-[var(--amber)] hover:text-[var(--amber)] transition-colors"
+                  >
+                    CANCEL
+                  </button>
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {QUESTIONS.map((question, i) => {
+                    const askedTo = asked
+                      .filter((a) => a.question === i)
+                      .map((a) => byId(a.target).name);
+                    return (
+                      <button
+                        key={question}
+                        type="button"
+                        onClick={() => doAside(askingAbout, i)}
+                        className="border border-[var(--line)] bg-black/30 px-3 py-2.5 text-left text-sm leading-snug text-[var(--ink)] transition-colors hover:border-[var(--amber)]"
+                      >
+                        {question}
+                        {askedTo.length > 0 && (
+                          <span className="mt-1 block text-[11px] tracking-wide text-[var(--faint)]">
+                            Already asked: {askedTo.join(", ")}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
@@ -3294,7 +3374,7 @@ export default function App() {
                       sub={
                         targeting === "aside"
                           ? "Tap a glowing portrait — or press again to cancel"
-                          : "One personal question. Real memories have furniture in them"
+                          : "You choose the question. Real memories have furniture in them"
                       }
                       active={targeting === "aside"}
                       exhausted={
