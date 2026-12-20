@@ -1198,7 +1198,10 @@ const DECOY: Record<
   {
     label: string;
     lines: string[];
-    probe: Record<ProbeKind, string>;
+    probe: Record<Exclude<ProbeKind, "personal">, string>;
+    // One answer per entry in QUESTIONS, same order, so the decoy answers the
+    // question that was asked. If you add a question, add one per character.
+    personal: string[];
     hiding: string;
     letter: string;
   }
@@ -1213,13 +1216,19 @@ const DECOY: Record<
     probe: {
       coffee:
         "Drinks it without tasting, without wincing, without comment. Sets the cup down in exactly the ring it left. 'Fine,' she says, to nobody.",
-      personal:
-        '"A difficult night at work. It stayed with me." Which night? A long pause. "One of them." She looks at her hands like they might answer for her.',
       phone:
         "Almost empty. Work phone, wiped monthly by policy: no photos, no threads older than a week, battery 100%. It looks exactly like a cover story. She shrugs. 'Hospital rules.'",
       startle:
         "Doesn't flinch at all. Watches the glass break with flat, tired eyes. 'I've heard worse sounds.' It is, frankly, an unnerving amount of calm.",
     },
+    personal: [
+      '"A difficult night at work. It stayed with me." Which night? A long pause. "One of them." She looks at her hands like they might answer for her.',
+      '"I don\'t remember." She says it to the middle of the table. Pressed, quieter: "The car. After a shift. Over a song I don\'t even like." Then, flatly: "Don\'t write that down."',
+      '"A ceiling. White. Hospital, I think." She says it like reading a chart. Then, without meaning to: "Someone was humming." She frowns, as if the sentence came from somewhere else.',
+      '"Nothing. I don\'t think about it." Her voice doesn\'t change. Her hands do: she turns them over once, looks at them, puts them flat on the table. "My hands," she says, and stops.',
+      '"No one. I don\'t have anyone like that." Even, final. Then, to the table, three words: "Pat. Retired. Spain." She doesn\'t explain, and nobody asks. She looks relieved.',
+      '"I don\'t think there was a moment. It was gradual." Then, flatly, like a date in a report: "Thirty-one. There was a cupboard." She doesn\'t elaborate. She doesn\'t need to.',
+    ],
     hiding:
       "Nothing. Hands folded, perfectly still, leg not even bouncing tonight. The stillness itself looks rehearsed — until you notice how tired her eyes are.",
     letter:
@@ -1236,13 +1245,19 @@ const DECOY: Record<
     probe: {
       coffee:
         "'A well-rounded cup,' he says, of instant coffee, and sets it down untouched. Asked how he takes it: 'However it comes, really.' A man with no coffee order. Suspiciously flexible.",
-      personal:
-        "He deflects into philosophy — memory, identity, what a self even is — for a full minute, beautifully, without answering. He notices. 'Sorry. That's my hiding place. It has footnotes.'",
       phone:
         "Surprisingly tidy. Labelled folders, inbox zero, notes all titled and dated. 'My students shamed me into it.' It looks curated. It looks like a system, not a life.",
       startle:
         "A pause. Then a measured flinch, like he consulted a diagram of one. 'Well. That was startling,' he says, evenly, while everyone else is still swearing.",
     },
+    personal: [
+      "He deflects into philosophy — memory, identity, what a self even is — for a full minute, beautifully, without answering. He notices. 'Sorry. That's my hiding place. It has footnotes.'",
+      '"What is crying, really? A discharge of—" He stops. "A card. On a train. A stranger offered me a tissue and I said \'allergies.\'" He says the last part fast, as if it slipped past the philosophy.',
+      'A paragraph on the unreliability of early memory — reconstruction rather than retrieval, Proust, a footnote. Asked for the actual memory: "Shoes. My father\'s, by a door. Enormous." He seems startled that it was that short.',
+      'He opens with Seneca on the shortness of life, then a joke about Seneca. Pressed: "Words. Ordinary ones. Kettle. I stood in my kitchen pointing at it." He doesn\'t make a joke this time.',
+      'He asks what "miss" means, and whether you can miss a person or only a version of them. "A version," he decides. "My brother, at seventeen." He doesn\'t say why they stopped speaking. The year comes out anyway: "2019." The joke after it fails.',
+      'A neat paragraph on how who we thought we\'d be is a fiction we keep editing. Then, small: "A parents\' evening. A mother asked if her son was happy." He stops. "I had prepared Socrates."',
+    ],
     hiding:
       "A notebook, open under the table, filled with neat numbered points about tonight's topic. He closes it too quickly. 'Force of habit,' he says. The points were numbered. In advance.",
     letter:
@@ -1259,13 +1274,19 @@ const DECOY: Record<
     probe: {
       coffee:
         "'However you make it is perfect,' says the pastry chef, about coffee, with no preference at all. She beams, on cue. It is exactly what a machine would say.",
-      personal:
-        "She tells the dropped wedding cake story — word-perfect, sound effect included, laugh landing on the same beat as always. It sounds rehearsed because it is. The shame under it is real; the polish is too.",
       phone:
         "Notes app, open: 'Smile. Ask questions back. Don't apologise more than twice.' She snatches it back, scarlet. 'I prepared. Is that a crime? It feels like a crime now.'",
       startle:
         "Smiles first, then says 'Oh my, that gave me a fright!' — a line delivered a beat after the moment, like she remembered fright was expected.",
     },
+    personal: [
+      "She tells the dropped wedding cake story — word-perfect, sound effect included, laugh landing on the same beat as always. It sounds rehearsed because it is. The shame under it is real; the polish is too.",
+      'She answers in three clean parts: situation, feeling, lesson. "A customer said my croissant tasted like Paris, and it was a really meaningful moment for me." Then the interview voice slips: "I went out back and stood there, leaking. Is that too much? Sorry. Is that too much?"',
+      '"My gran\'s kitchen. Warm. Formative." It sounds like a cover-letter sentence, and she hears it. She holds out her hand: a pale scar across the heel of the palm. "Tray. I was five. She put butter on it. Butter!"',
+      'A smooth line about "embracing change." Then, off script: "My knees. The bakery stairs at four a.m. And things taste less than they used to." She smooths her apron. "That\'s not what I rehearsed."',
+      'She says she\'d rather not "name names," a phrase she has clearly heard somewhere. Then: "His mum. Tomas\'s. She still sends a card every Christmas, with a recipe in it." A pause. "I\'ve never rung her."',
+      '"Becoming head pastry chef. A real milestone." It\'s prepared and flat. Then: "I cried because I wanted my gran to see it. And then I just wanted a day off." She laughs, startled. "That one wasn\'t in the notes."',
+    ],
     hiding:
       "A folded list under the table: conversation topics, in her handwriting, with little ticks. She's been ticking them off. She looks like she might cry about the list.",
     letter:
@@ -1282,13 +1303,19 @@ const DECOY: Record<
     probe: {
       coffee:
         "Sniffs it, sets it down, doesn't drink. 'Who made this?' A pause that goes on too long. 'It's fine. That's not an accusation.' He still doesn't drink.",
-      personal:
-        '"One case stayed with me. Taught me about human nature." Which case? "Confidential." He says it like a door closing. Nothing behind it that he\'ll show you.',
       phone:
         "Face-down, and stays face-down. 'Nothing on there you'd understand.' When it buzzes he doesn't look, which takes visible effort. Twice.",
       startle:
         "Doesn't move. Eyes go to every exit in sequence, then to you, checking whether you noticed. 'Reflex,' he says. 'The other kind.'",
     },
+    personal: [
+      '"One case stayed with me. Taught me about human nature." Which case? "Confidential." He says it like a door closing. Nothing behind it that he\'ll show you.',
+      '"Can\'t remember." He says it to the middle distance. Pressed: "A funeral. The sandwiches. Not the— the sandwiches." He clears his throat and checks the door, as if someone might have heard.',
+      '"Doors." One word. Asked which: "Blue." He offers nothing else, then, to the table: "Boots under it. Rain." He sounds annoyed to have said it.',
+      '"Nothing frightens me." Said to the window. A beat. "Being patted on the arm," he adds. "By a boy of twenty-five." His jaw does something he didn\'t authorise.',
+      '"Nobody." The door closes. A second later: "Doyle." Asked more: "Twenty minutes from here. Might as well be the moon." He moves the conversation on by force.',
+      '"I don\'t answer questions about myself." He looks at you for a long time. Then: "Forty-three. After a case. I sat in the car outside the station." Nothing more. He folds his arms over it.',
+    ],
     hiding:
       "His phone, silenced mid-buzz, and a name on the screen he turns away too fast. 'Family,' he says, in a tone that ends the subject.",
     letter:
@@ -1305,13 +1332,19 @@ const DECOY: Record<
     probe: {
       coffee:
         "Holds the cup like a prop in a photo. Sips once, precisely, when others sip. 'Smooth, warm — like a familiar song.' The metaphor did the work; the coffee didn't move.",
-      personal:
-        "A polished tour story with a beginning, a middle and a punchline that lands exactly on the beat. He watches it land. He's told it in interviews. It shows.",
       phone:
         "Surprisingly tidy. Inbox zero, labelled folders, no drafts. 'My manager cleaned it up before tour. I hate it. I can't find anything.' It looks curated. It looks performed.",
       startle:
         "A pause. Then a laugh, placed carefully after everyone else's, like a stage direction: [flinches]. He was looking at the lamp. He may simply have missed it.",
     },
+    personal: [
+      "A polished tour story with a beginning, a middle and a punchline that lands exactly on the beat. He watches it land. He's told it in interviews. It shows.",
+      '"I cry at the radio, mostly." The laugh after it lands a little too neatly. Pressed, the persona thins: "A service station. My own song, between traffic reports. I bought a muffin about it."',
+      "\"A kitchen radio. It's practically a lyric already.\" He frowns, annoyed at himself. \"She's got a wooden spoon. I'm on a chair. I can hum it, I can't name it.\" He hums, once, gets it wrong, and swears.",
+      "Three jokes about getting old in rock and roll, each a beat too fast. Then, no joke: \"The top notes. They've gone shy. I transpose and tell the band it's mood.\"",
+      'He tries a line about ghosts on tour buses. It dies on the table. "Ana. Drummer. 2016. She\'s got a kid now." A shrug that isn\'t one. "I like her posts. Quietly."',
+      '"The day I realised I wasn\'t going to be Bowie. A Tuesday." Nobody laughs. Then: "Two thousand people, the encore, and I\'m checking merch numbers in my head." He winces at his own sentence.',
+    ],
     hiding:
       "He's been checking his reflection in the dark window, adjusting the persona. Caught, he grins like it's part of the act. It might be. That's the problem.",
     letter:
@@ -2179,10 +2212,18 @@ export default function App() {
       return rand(AI_PROBES[c.id][kind]);
     }
     // Tonight's decoy probes suspicious; other humans only occasionally do.
+    // Suspicious-looking humans answer the question that was actually asked.
+    const suspiciousPersonal = () => {
+      const answers = DECOY[c.id].personal;
+      return answers[v % answers.length];
+    };
     if (c.id === decoyId && Math.random() < 0.85)
-      return DECOY[c.id].probe[kind];
+      return kind === "personal"
+        ? suspiciousPersonal()
+        : DECOY[c.id].probe[kind];
     const alt = HUMAN_ALT[c.id]?.[kind];
-    if (alt && Math.random() < 0.25) return alt;
+    if (alt && Math.random() < 0.25)
+      return kind === "personal" ? suspiciousPersonal() : alt;
     const lines = c[`${kind}Human` as const];
     return lines[v % lines.length];
   };
