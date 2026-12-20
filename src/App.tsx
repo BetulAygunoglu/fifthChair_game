@@ -16,6 +16,8 @@ import {
   Hand,
   CircleAlert,
   Stamp,
+  Pause,
+  Play,
 } from "lucide-react";
 import maraImg from "./assets/98589542cacf5558-image_2e89f1fe14f6.webp";
 import eliasImg from "./assets/6868df8c02961b7a-image_18252e1d539f.webp";
@@ -1666,6 +1668,7 @@ export default function App() {
   const [accusePick, setAccusePick] = useState<CharId | null>(null);
   const [forced, setForced] = useState(false);
   const [frozen, setFrozen] = useState(false); // review phase: chat stopped, actions dead, accusation still open
+  const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<{
     accused: CharId;
     correct: boolean;
@@ -1964,6 +1967,7 @@ export default function App() {
     setAccusePick(null);
     setForced(false);
     setFrozen(false);
+    setPaused(false);
     setResult(null);
     setMarks({ mara: null, elias: null, june: null, victor: null, ren: null });
     setLevels({ mara: 20, elias: 20, june: 20, victor: 20, ren: 20 });
@@ -1984,13 +1988,14 @@ export default function App() {
 
   /* ---- clocks ---- */
   useEffect(() => {
-    if (phase !== "playing" || accusing) return;
+    if (phase !== "playing" || accusing || paused) return;
     const iv = setInterval(() => setTimeLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(iv);
-  }, [phase, accusing]);
+  }, [phase, accusing, paused]);
 
   useEffect(() => {
-    if (phase !== "playing" || accusing || pendingEvent || frozen) return;
+    if (phase !== "playing" || accusing || pendingEvent || frozen || paused)
+      return;
     // Conversational pacing: short reactions land fast, long lines breathe.
     const upcoming = queueRef.current[idxRef.current];
     const len = upcoming ? upcoming.text.length : 60;
@@ -2027,7 +2032,7 @@ export default function App() {
       if (!nearBottomRef.current) setUnread((u) => u + 1);
     }, delay);
     return () => clearTimeout(to);
-  }, [phase, accusing, pendingEvent, transcript.length, frozen]);
+  }, [phase, accusing, pendingEvent, transcript.length, frozen, paused]);
 
   // Esc exits targeting mode.
   useEffect(() => {
@@ -2061,7 +2066,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || paused) return;
     const elapsed = 300 - timeLeft;
     if (!frozen && !pendingEvent && eventsDone === 0 && elapsed >= 60) {
       setPendingEvent({ kind: "hiding", target: rand(CHARACTERS).id });
@@ -2077,7 +2082,7 @@ export default function App() {
       setSpeaking(null);
       setAccusing(true);
     }
-  }, [timeLeft, phase, pendingEvent, eventsDone, accusing, frozen]);
+  }, [timeLeft, phase, pendingEvent, eventsDone, accusing, frozen, paused]);
 
   /* ---- actions ---- */
   function addClue(
@@ -2111,7 +2116,7 @@ export default function App() {
   }, [newClueId, clues]);
 
   function spend(key: string, label: string): boolean {
-    if (frozen || tokens <= 0 || used.includes(key)) return false;
+    if (frozen || paused || tokens <= 0 || used.includes(key)) return false;
     setTokens((t) => t - 1);
     setUsed((u) => [...u, key]);
     setTimeLeft((s) => Math.max(0, s - 30));
@@ -2221,7 +2226,7 @@ export default function App() {
      portrait -> execute -> targeting/focus cleared immediately. No name
      from a previous action or portrait click ever carries into a label. */
   function onTargetedAction(kind: "aside" | "phone") {
-    if (frozen) return; // session ended — review only
+    if (frozen || paused) return; // session ended or paused — no actions
     if (targeting === kind) {
       setTargeting(null);
       setFocusId(null);
@@ -2240,6 +2245,7 @@ export default function App() {
     );
   }
   function onPortraitClick(id: CharId) {
+    if (paused) return;
     if (targeting) {
       if (used.includes(`${targeting}:${id}`)) return; // already probed: pick another
       const kind = targeting;
@@ -2252,7 +2258,7 @@ export default function App() {
     setFocusId(focusId === id ? null : id);
   }
   function resolveEvent(accept: boolean) {
-    if (!pendingEvent || frozen) return;
+    if (!pendingEvent || frozen || paused) return;
     const c = byId(pendingEvent.target);
     if (accept) {
       const alt = HUMAN_ALT[c.id]?.[pendingEvent.kind];
@@ -2287,7 +2293,7 @@ export default function App() {
   }
 
   function accuse() {
-    if (!accusePick) return;
+    if (!accusePick || paused) return;
     if (!playthroughRef.current) {
       playthroughRef.current = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     }
@@ -2541,7 +2547,11 @@ export default function App() {
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
               <span className="flex items-center gap-2 text-[11px] tracking-[0.3em] text-[var(--muted)]">
                 <span className="rec-dot inline-block h-2 w-2 rounded-full bg-[var(--red)]" />{" "}
-                {frozen ? "FROZEN · SESSION 07" : "REC · SESSION 07"}
+                {paused
+                  ? "PAUSED · SESSION 07"
+                  : frozen
+                    ? "FROZEN · SESSION 07"
+                    : "REC · SESSION 07"}
               </span>
               <span
                 className={`ml-auto flex items-center gap-2 font-display text-2xl font-bold ${timeLeft <= 60 ? "text-[var(--red)]" : "text-[var(--amber)]"}`}
@@ -2566,6 +2576,14 @@ export default function App() {
                 className="border border-[var(--red)] px-3 py-1.5 text-[11px] tracking-[0.25em] text-[var(--red)] hover:bg-[var(--red)] hover:text-white transition-colors"
               >
                 MAKE THE ACCUSATION
+              </button>
+              <button
+                type="button"
+                disabled={frozen || accusing}
+                onClick={() => setPaused(true)}
+                className="flex items-center gap-2 border border-[var(--amber-dim)] px-3 py-1.5 text-[11px] tracking-[0.25em] text-[var(--amber)] hover:border-[var(--amber)] hover:bg-[var(--amber)] hover:text-black transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Pause size={14} /> PAUSE
               </button>
             </div>
           </header>
@@ -3333,6 +3351,38 @@ export default function App() {
             {archive}
           </div>
         </main>
+      )}
+
+      {paused && phase === "playing" && !accusing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="paused-title"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 px-4"
+        >
+          <div className="w-full max-w-md border border-[var(--amber-dim)] bg-[var(--surface)] px-6 py-7 text-center">
+            <p className="flex items-center justify-center gap-2 text-xs tracking-[0.3em] text-[var(--amber)]">
+              <Pause size={14} /> SESSION PAUSED
+            </p>
+            <h2
+              id="paused-title"
+              className="font-display mt-3 text-3xl font-bold"
+            >
+              Take your time.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              The clock and conversation are paused. Resume when you’re ready.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setPaused(false)}
+              className="mt-6 inline-flex items-center gap-2 border border-[var(--amber)] bg-[var(--amber)] px-5 py-3 text-xs font-bold tracking-[0.25em] text-black hover:bg-transparent hover:text-[var(--amber)] transition-colors"
+            >
+              <Play size={14} /> RESUME SESSION
+            </button>
+          </div>
+        </div>
       )}
 
       {/* accusation overlay */}
