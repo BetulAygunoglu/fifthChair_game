@@ -103,6 +103,9 @@ const QUESTIONS = [
   "Tell me a memory you never tell anyone.",
   "When did you last cry, and what set it off?",
   "What is your earliest memory — the actual first one?",
+  "What part of getting older has actually scared you?",
+  "Tell me about someone you miss but would never call.",
+  "When did you realize you weren’t going to be who you thought you’d be?",
 ];
 
 const CHARACTERS: Character[] = [
@@ -143,11 +146,17 @@ const CHARACTERS: Character[] = [
       "\"I kept a patient's wedding ring in my scrub pocket for a whole shift because the family hadn't arrived. I checked it forty times. I still dream about the weight of it.\"",
       "\"In my car, after a shift, over a song I don't even like. Ugly crying. Then I bought petrol like nothing happened.\"",
       "\"The ceiling of a hospital corridor. I was four, tonsils. A nurse hummed something. I can't remember her face, just the humming and the smell of plastic.\"",
+      "\"My hands. I dropped a mug last month, just— didn't grip. In the ER that would've been a needle. I stood there looking at my own hands like they were someone else's.\"",
+      "\"A charge nurse. Pat. We worked nights for six years, she retired to Spain. I have her number. If I call, I'll have to say I left, and she'll know why before I say it.\"",
+      "\"Thirty-one. I was supposed to be the one who could handle anything. Then I hid in a supply cupboard for ten minutes because a monitor beeped wrong. I counted gloves until I could breathe.\"",
     ],
     personalAI: [
       "\"There was a difficult night at the hospital that stayed with me. It taught me how precious time with loved ones really is.\" No date, no name, no detail she'll commit to.",
       "\"I cried during a moving film recently. It reminded me how important it is to let emotions out.\" Which film? She smiles. \"Oh, one of those ones.\"",
       "\"I remember playing in a garden as a child, feeling safe and loved.\" She says she grew up in a city flat. The garden has no address.",
+      "\"Getting older can be scary, but it also brings wisdom and perspective.\" Which part scares her? \"Just... the changes, I suppose.\"",
+      "\"There is someone from my past I think about sometimes. Life took us in different directions.\" No name. She smiles like that was an answer.",
+      "\"At some point I realized life doesn't always go to plan, and that's okay.\" When? \"Oh, a while ago now.\"",
     ],
     phoneHuman: [
       "Battery 11%. 214 unread emails. Photos: a blurry corridor, a cat that isn't hers, screenshots of rotas. A text draft never sent: 'sorry i was weird tuesday'.",
@@ -213,11 +222,17 @@ const CHARACTERS: Character[] = [
       "\"I failed a student I liked because I was tired and petty about an essay. 2014. I still know her name. I check if she's done well, like that fixes it.\"",
       "\"On a train, reading a student's thank-you card. A stranger offered me a tissue and I said 'allergies' in November. Indoors.\"",
       "\"My father's shoes by a door, enormous. And being lifted to see over a fence at— a dog? A parade? The fence is the clearest part.\"",
+      "\"Forgetting words mid-sentence. Not names — ordinary words. 'Kettle.' I stood in my kitchen pointing at it like a student who hadn't revised. That terrified me.\"",
+      "\"My brother. We haven't spoken since our mother's house was sold in 2019. I miss who he was at seventeen. That person doesn't have a phone number anymore.\"",
+      "\"At my first parents' evening. I had prepared a speech about Socrates. A mother asked if her son was happy and I had absolutely nothing. I was twenty-six and already a fraud in a cardigan.\"",
     ],
     personalAI: [
       "\"A moment in the classroom once challenged everything I believed about teaching.\" Pressed: \"It was some years ago. The details aren't important.\"",
       "\"I cried at a piece of music recently. It spoke to something universal in all of us.\" He cannot name the piece.",
       "\"I remember a classroom, sunlight, a sense of wonder.\" He has said he was homeschooled until eleven. The classroom has no school.",
+      "\"Aging reminds us of our mortality, which is a profound teacher.\" He does not name a single thing his own body has done.",
+      "\"An old friend I lost touch with. We shared many meaningful conversations.\" Pressed for a name, he discusses friendship in general.",
+      "\"I once realized identity is fluid and we are always becoming.\" It sounds like a lecture title. There is no year attached to it.",
     ],
     phoneHuman: [
       "47 tabs open. Photos of whiteboards, one accidental selfie of his own ear. A text to his sister: 'do NOT tell mum about the car'.",
@@ -283,11 +298,17 @@ const CHARACTERS: Character[] = [
       "\"I ate a whole tray of failed macarons in the walk-in fridge so my boss wouldn't see. Cried a bit. They were rose flavour. I hate rose now.\"",
       "\"Yesterday. A customer said the croissant tasted like Paris and I went out back and just— stood there, leaking. Happy crying. Mostly.\"",
       "\"Burning my hand on a tray at my gran's, age five. The scar's still— here, look. She put butter on it. Butter! On a burn!\"",
+      "\"My knees on the bakery stairs at 4am. And my taste — things taste less. I put more salt in everything now and pretend it's a style choice.\"",
+      "\"My ex, Tomas. Not him, exactly. His mum. She taught me to make soup dumplings and still sends a card. If I call her, he'll hear about it in an hour.\"",
+      "\"When I got the head pastry job and cried because I wanted my gran to see it, then realized I mostly wanted a day off. I thought success would feel... full. It felt like rota management.\"",
     ],
     personalAI: [
       "\"Once, a recipe didn't turn out and it taught me patience.\" Which recipe? \"Oh, a special one. For someone special.\" Nothing to hold onto.",
       "\"I cried at a beautiful sunset recently. Nature has a way of moving us.\" She was on a night shift all week, she said earlier.",
       "\"I remember a warm kitchen and my grandmother's love.\" Earlier she said both grandmothers died before she was born.",
+      "\"Getting older is beautiful, really. Like a cake developing flavour.\" She agrees it's scary too, when you say so. Both, equally.",
+      "\"Someone special from a special time in my life. I wish them well.\" Who? \"Oh, you know. Someone.\"",
+      "\"I realized I was exactly where I was meant to be.\" That wasn't the question. She beams anyway.",
     ],
     phoneHuman: [
       "2,300 photos, mostly cakes, some of her own thumb. Text from 'BOSS': 'june. june. JUNE'. Battery anxiety: two power banks in her bag.",
@@ -353,11 +374,17 @@ const CHARACTERS: Character[] = [
       "\"There was a kid. Witness. I told him he'd be fine. He wasn't, and I knew the odds when I said it. That's the one. That's all you get.\"",
       "\"At a funeral. Not for the deceased — for the sandwiches. She used to make those sandwiches. It ambushed me by the buffet.\"",
       "\"A blue door. My old man's boots under it. I was hiding from bath time. The boots smelled of rain and cigarettes.\"",
+      "\"Not being believed because I'm old. A young officer patted my arm last year. Patted it. I could've put him through a wall in 1998. Probably.\"",
+      "\"A sergeant I worked with. Doyle. We fell out over a statement I wouldn't sign. He's alive, lives twenty minutes away. We'd both rather die than be first. So we might.\"",
+      "\"When I started enjoying the quiet after a case more than solving it. Forty-three. I sat in my car outside the station and didn't want to go in and be the man who knows things.\"",
     ],
     personalAI: [
       "\"One case stayed with me over the years. It taught me about human nature.\" Which case? \"The details are confidential.\" Conveniently.",
       "\"I shed a tear at a colleague's retirement. A moving occasion.\" He has said he never attended retirements. Twice.",
       "\"I recall a street, a sense of curiosity about the world.\" No street name, no city, no age he can settle on.",
+      "\"Age brings experience, but also challenges we must accept.\" Which challenges? \"The usual ones.\"",
+      "\"A former colleague. Circumstances separated us.\" He will not say if this person is alive. Or a colleague. Or real.",
+      "\"At a certain point in my career, I understood my path.\" The path has no station, no year, no case attached to it.",
     ],
     phoneHuman: [
       "Font size enormous. Three contacts favourited, one is 'DO NOT PICK UP'. Photos: a dog, a receipt, the same dog asleep.",
@@ -423,11 +450,17 @@ const CHARACTERS: Character[] = [
       "\"I faked being ill to skip my own gig once. 200 people. I sat in the van eating crisps, listening to them leave. I still hear the doors.\"",
       "\"In a service station, hearing my own song on the radio, quietly, between traffic reports. Nobody knew. I bought a muffin about it.\"",
       "\"A kitchen radio, my mum dancing with a wooden spoon, me on a chair to reach the counter. The song was— I can hum it. I can't name it.\"",
+      "\"My voice going. Not dramatically — just the top notes getting shy. I transpose songs down now and tell the band it's 'moodier.' It's not moodier. It's lower.\"",
+      "\"A drummer. Ana. We were— it was complicated on tour in 2016 and simple everywhere else. She has a kid now. I like her posts and delete the message every time.\"",
+      "\"Playing to 2,000 people and checking the merch numbers during the encore. In my head. Mid-song. I thought I'd be pure about it. I'm a small business with a guitar.\"",
     ],
     personalAI: [
       "\"A performance once went wrong and taught me resilience.\" Where? \"On tour. One of the cities.\" He cannot name one city.",
       "\"I cried listening to a beautiful song recently.\" Which song? A smile. \"One that means a lot to me.\"",
       "\"I remember music in my childhood home, a feeling of freedom.\" He said earlier his parents banned music in the house.",
+      "\"Getting older is part of the journey, and the music evolves with us.\" He performs this line like a lyric. It scans. That's the problem.",
+      "\"Someone who inspired a lot of my early work.\" Which songs? A smile. \"The early ones.\"",
+      "\"I realized I was becoming the artist I was always meant to be.\" Again, the opposite of the question, delivered beautifully.",
     ],
     phoneHuman: [
       "Cracked screen, 9% battery, 61 voice memos named 'idea FINAL', 'idea FINAL2', 'idea do not delete'. Text: 'u alive?' x14.",
@@ -1223,8 +1256,8 @@ export default function App() {
     const push = (c: Character, raw: string, names?: Record<string, string>) => {
       const prevName = last && last !== c.id ? byId(last).name
         : prevDistinct ? byId(prevDistinct).name : "someone";
-      let text = raw.replaceAll("{prev}", prevName);
-      if (names) for (const [k, v] of Object.entries(names)) text = text.replaceAll(`{${k}}`, v);
+      let text = raw.split("{prev}").join(prevName);
+      if (names) for (const [k, v] of Object.entries(names)) text = text.split(`{${k}}`).join(v);
       if (!text || seen.has(text)) return; // a line is used at most once per session
       seen.add(text);
       q.push({ id: ++lineIdRef.current, speaker: c.id, text });
